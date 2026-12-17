@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="mn"><head><meta charset="utf-8">
+<title>Гэр угсрах VR</title>
+<meta name="description" content="Монгол гэр угсрахыг заах VR сургалтын системийн дипломын ажил. Гүйцэтгэсэн: Т.Чимэд, ШУТИС.">
+<meta property="og:type" content="website"><meta property="og:url" content="https://chim-t34.github.io/ger-vr/">
+<meta property="og:title" content="Гэр угсрах VR"><meta property="og:description" content="Монгол гэр угсрахыг заах VR сургалтын системийн дипломын ажил. Гүйцэтгэсэн: Т.Чимэд, ШУТИС.">
+<meta property="og:image" content="https://chim-t34.github.io/ger-vr/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#0a0a0a">
+<link rel="icon" type="image/png" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans+Extra+Condensed:wght@900&family=Onest:wght@400..800&display=swap">
+<style>
+:root{color-scheme:dark;--k:#0a0a0a;--w:#fff;--or:#ff5a1f;--bl:#2149c4;--ye:#ffc629;--gr:#1fa37a;--g:max(4.5vw,18px)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg,#0a0a0a);color:var(--fg,#fff);font:17px/1.5 "Onest",Arial,sans-serif;overflow-x:clip;transition:background .3s,color .3s}
+body.w{--bg:#fff;--fg:#0a0a0a;--dim:#595959}body.k{--bg:#0a0a0a;--fg:#fff;--dim:#b9b9b9}body.b{--bg:#2149c4;--fg:#fff;--dim:#dfe6ff}
+h1,h2,h3,.x{font-family:"Fira Sans Extra Condensed",Impact,"Arial Narrow",sans-serif;font-weight:900;text-transform:uppercase;line-height:.96;letter-spacing:-.006em;margin:0}
+h2{font-size:clamp(56px,12.2vw,196px);text-align:center;text-wrap:balance}
+p{margin:0;max-width:60ch}a{color:inherit;text-underline-offset:4px}img{display:block;max-width:100%;height:auto}
+section{padding:clamp(90px,15vh,180px) var(--g)}
+.tag{display:flex;justify-content:center;align-items:center;gap:10px;font-size:19px;margin:0 auto 26px;font-weight:500}
+.tag::before{content:"";width:14px;height:14px;background:currentColor}
+.sub{font-size:clamp(19px,1.7vw,25px);line-height:1.42;text-align:center;margin:34px auto 0}
+button{font:inherit;cursor:pointer;color:inherit}
+:focus-visible{outline:3px solid var(--or);outline-offset:4px}
+.pill{border:1.5px solid currentColor;background:none;border-radius:99px;min-height:48px;padding:0 22px;font-weight:600;display:inline-flex;align-items:center;gap:10px;text-decoration:none}
+
+/* толгой, цэс */
+header{position:fixed;inset:0 0 auto;z-index:20;display:flex;justify-content:space-between;align-items:center;padding:22px var(--g);mix-blend-mode:difference;color:#fff;pointer-events:none}
+body.sky header{mix-blend-mode:normal;color:#0a0a0a}
+header>*{pointer-events:auto}
+.logo{display:flex;align-items:center;gap:12px;text-decoration:none;font-size:30px}.logo svg{width:46px;height:46px}
+#open{background:none;border:0;font-size:32px;min-height:48px;display:flex;align-items:center;gap:10px}
+dialog{border:0;margin:0;padding:24px var(--g);width:100vw;height:100dvh;max-width:none;max-height:none;background:var(--or);color:#0a0a0a;overflow:auto}
+dialog nav{display:grid;margin-top:5vh}dialog nav a{font-size:min(12vw,7.6vh);text-decoration:none}dialog nav a:hover{color:#fff}
+#shut{display:block;margin-left:auto;background:none;border:0;font-size:32px;min-height:48px}
+
+/* ачаалах дэлгэц */
+#load{position:fixed;inset:0;z-index:30;background:#0a0a0a;display:grid;place-content:center;justify-items:center;gap:20px;color:#fff;animation:bye .5s 2.1s cubic-bezier(.7,0,.2,1) forwards}
+#load.go{animation:bye .5s cubic-bezier(.7,0,.2,1) forwards}
+#load .x{font-size:min(19vw,170px);text-align:center}
+#load .x span{display:block}#load .x span:last-child{color:var(--or)}
+@keyframes bye{to{transform:translateY(-101%);visibility:hidden}}
+
+/* кино */
+.film{height:680vh;padding:0;position:relative}
+.pin{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+.pin canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.pin h1{position:absolute;inset:0;display:grid;place-content:center;text-align:center;font-size:min(14.2vw,27svh);padding-bottom:4vh}
+.pin h1 span{display:flex;justify-content:center;align-items:center;gap:.2em}.pin h1 b{font-weight:900}
+#win{width:2em;height:.7em;border-radius:.1em;background:#25406f}
+.foot{position:absolute;inset:auto var(--g) 26px;display:flex;justify-content:space-between;align-items:end;gap:24px;font-size:17px;line-height:1.35;font-weight:500}
+.foot p:first-child{max-width:46ch}.foot p:last-child{white-space:nowrap}
+.cap{position:absolute;left:var(--g);bottom:max(4vh,22px);background:#fff;color:#0a0a0a;border-radius:20px;padding:20px 26px 22px;rotate:-2deg;width:min(400px,calc(100vw - 2*var(--g)));visibility:hidden}
+.cap small{font-size:16px;font-weight:700}.cap .x{font-size:clamp(50px,5.2vw,80px);margin:4px 0 8px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cap p{line-height:1.3}
+.jump{position:absolute;right:var(--g);bottom:max(4vh,22px);display:flex;gap:8px;visibility:hidden}
+.jump .pill{background:#0a0a0a;border-color:#0a0a0a;color:#fff}.jump [aria-current=true]{background:var(--or);border-color:var(--or);color:#0a0a0a}
+
+/* тодордог үг */
+.fill{padding-block:24vh}
+.fill .x{font-size:clamp(46px,8.6vw,138px);line-height:.98;text-align:center;max-width:12em;margin:auto}
+.fill i{font-style:normal;color:#6a6a6a;transition:color .25s}.fill i.on{color:#fff}
+.fill b{white-space:nowrap}
+.chip{display:inline-block;width:1.45em;height:.68em;border-radius:.12em;vertical-align:-.03em;background-size:cover;background-position:center;margin:0 .06em}
+
+/* чирж үзэх анимэйшн */
+.pl{position:relative;width:min(100%,calc((100svh - 250px)*4/3));min-width:min(100%,420px);margin-inline:auto}
+.pl canvas{display:block;width:100%;aspect-ratio:4/3}
+.pl .view{position:relative}
+.ring{position:absolute;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;display:grid;place-items:center;touch-action:none;cursor:grab;visibility:hidden}
+.ring::before{content:"";width:40px;height:40px;border-radius:50%;border:4px solid #fff;background:#ff5a1f99;box-shadow:0 0 0 3px var(--or)}
+.ring:active{cursor:grabbing}.ring.still{pointer-events:none}.done .ring{opacity:0;transition:opacity .3s}
+.bar{position:relative;display:grid;grid-template-columns:var(--h) 1fr;gap:4px;font-size:16px;font-weight:600;line-height:1.25;margin-top:6px}
+.bar span{padding-top:44px;white-space:nowrap}.bar span+span{text-align:right;justify-self:end}
+.bar::before,.bar::after{content:"";position:absolute;top:17px;height:12px;border-radius:99px}
+.bar::before{left:0;width:calc(var(--h) - 3px);background:var(--or)}.bar::after{right:0;width:calc(100% - var(--h) - 3px);background:currentColor}
+.bar input{position:absolute;inset:0 0 auto;width:100%;height:46px;margin:0;background:none;-webkit-appearance:none;appearance:none;cursor:grab;z-index:1}
+.bar input::-webkit-slider-runnable-track{background:none;height:46px}.bar input::-moz-range-track{background:none}
+.bar input::-webkit-slider-thumb{-webkit-appearance:none;width:34px;height:34px;margin-top:6px;border-radius:50%;background:#fff;border:8px solid var(--or)}
+.bar input::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#fff;border:8px solid var(--or)}
+.read{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:72px}.out{font-size:clamp(34px,4vw,60px);line-height:.9;font-variant-numeric:tabular-nums;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;max-width:none}
+.out small{display:block;font:600 16px/1.3 "Onest",Arial,sans-serif;text-transform:none;letter-spacing:0}
+.ok{white-space:nowrap;flex:none;background:var(--gr);color:#0a0a0a;border-radius:99px;padding:8px 18px;font-weight:700;font-size:17px;opacity:0;scale:.8;transition:opacity .2s,scale .25s cubic-bezier(.2,1.6,.4,1)}
+.done .ok{opacity:1;scale:1}
+
+/* нэг унь */
+.three{display:grid;gap:clamp(90px,15vh,170px);max-width:1320px;margin:90px auto 0}
+.stg{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:20px clamp(28px,5vw,80px);align-items:center}
+.stg:nth-child(2) .pl{order:2}.stg:nth-child(2){grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
+.stg h3{font-size:clamp(50px,6.2vw,96px)}.stg h3 b{display:block;color:var(--c);font-size:1.5em;line-height:.8;margin-bottom:.1em}
+.stg .txt>p{font-size:20px;line-height:1.42;margin-top:20px}
+dl{margin:26px 0 0}dl div{display:grid;grid-template-columns:132px minmax(0,1fr);gap:14px;border-top:1.5px solid #555;padding:12px 0;line-height:1.35}dt{font-weight:700}dd{margin:0}
+.rule{max-width:1320px;margin:150px auto 0}
+.split{display:grid;grid-template-columns:13fr 2fr;color:#0a0a0a}
+.split div{background:var(--or);padding:22px 26px;border-radius:26px 0 0 26px}.split div+div{background:#fff;border-radius:0 26px 26px 0;padding-inline:18px}
+.split .x{font-size:clamp(72px,14vw,220px);line-height:.82}.split div+div .x{font-size:clamp(34px,4.6vw,74px)}.split p:not(.x){font-weight:600;line-height:1.25;margin-top:10px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:30px clamp(28px,6vw,90px);margin-top:64px;align-items:start}
+.two h3{font-size:clamp(40px,4.6vw,68px)}.two>div>p{font-size:19px;margin-top:18px}
+table{width:100%;border-collapse:collapse;font-size:18px;line-height:1.3;margin-top:18px}th,td{text-align:left;padding:13px 12px 13px 0;border-top:1.5px solid #555;vertical-align:top}th{font-weight:700}
+.note{font-size:16px!important;color:var(--dim)}
+.flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:34px;list-style:none;padding:0}
+.flow>li{display:flex;flex-direction:column;gap:26px}
+.flow p{position:relative;border:2px solid #fff;border-radius:16px;padding:14px 18px;font-weight:600;font-size:18px;line-height:1.25;max-width:none}
+.flow p+p::before{content:"";position:absolute;left:28px;top:-28px;height:26px;border-left:2px solid #fff}
+.flow .q{border-style:dashed;border-radius:99px;padding-inline:26px}.flow .q small{display:block;font-size:15px;font-weight:500;color:var(--dim)}
+.flow .a{background:var(--or);border-color:var(--or);color:#0a0a0a}
+.flow-end{background:var(--gr);color:#0a0a0a;border-radius:16px;text-align:center;font-size:clamp(34px,4.4vw,64px);padding:18px;margin-top:16px;max-width:none}
+.vs{margin-top:120px}.vs div{background:#262626!important;color:#fff!important}.vs div+div{background:var(--ye)!important;color:#0a0a0a!important}.vs p{font-size:19px}
+
+/* бүх алхам */
+.tabs{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;max-width:1240px;margin:54px auto 0}
+.tabs button{border:1.5px solid #fff;background:none;border-radius:99px;min-height:48px;padding:0 18px;font-weight:600}.tabs [aria-pressed=true]{background:#fff;color:#0a0a0a}
+.walk{display:grid;grid-template-columns:minmax(0,8fr) minmax(0,5fr);gap:20px clamp(28px,4vw,64px);align-items:center;max-width:1320px;margin:34px auto 0}
+.walk h3{font-size:clamp(46px,5.4vw,84px);min-height:1.92em;display:flex;align-items:end}.walk .txt>p{font-size:20px;line-height:1.42;margin-top:18px}.walk dl div{border-color:#8ea6ee}.walk .txt{min-height:500px}
+.walk .pill{background:#fff;color:#0a0a0a;border-color:#fff;margin-top:20px}
+
+/* хэрэгжүүлэлт */
+.where{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;max-width:1240px;margin:70px auto 0;color:#0a0a0a}
+.where div{position:relative;border-radius:26px;padding:28px 26px 30px}.where h3{font-size:clamp(44px,5vw,76px);margin:6px 0 14px}.where small{font-size:16px;font-weight:700}
+.where div+div::before{content:"→";position:absolute;left:-38px;top:26px;width:56px;height:56px;border-radius:50%;background:#0a0a0a;color:#fff;display:grid;place-items:center;font-size:26px;z-index:1}
+.jobs{list-style:none;padding:0;max-width:1240px;margin:70px auto 0}
+.jobs li{display:grid;grid-template-columns:110px minmax(0,7fr) minmax(0,4fr);gap:8px 28px;border-top:2px solid currentColor;padding:26px 0 30px}
+.jobs .x{font-size:84px;line-height:.8}.jobs h3{font-size:clamp(34px,3.4vw,50px)}.jobs p{line-height:1.45}.jobs h3+p{margin-top:12px}
+.jobs aside p{font-size:16px}.jobs aside p+p{margin-top:10px}.jobs aside b{display:block}
+.today{max-width:1240px;margin:20px auto 0;background:#0a0a0a;color:#fff;border-radius:26px;padding:clamp(24px,3vw,40px)}.today h3{font-size:clamp(38px,4vw,60px)}.today p{margin-top:12px;max-width:80ch}
+
+/* картууд */
+.row{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(310px,1fr);gap:20px;overflow-x:auto;scroll-snap-type:x proximity;padding:56px var(--g) 64px;margin:20px calc(-1*var(--g)) 0;scrollbar-width:none}
+.card{scroll-snap-align:center;border-radius:26px;color:#0a0a0a;padding:26px 24px 28px;display:flex;flex-direction:column;transition:rotate .35s cubic-bezier(.2,.8,.2,1)}
+.card:hover{rotate:0deg!important}
+.card h3{font-size:50px;min-height:1.86em}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0}.chips span{border:1.5px solid currentColor;border-radius:99px;padding:2px 12px;font-size:15px;font-weight:600}
+.card img{height:280px;width:100%;object-fit:contain;margin:6px 0 20px}
+.card p{line-height:1.38}.card p+p{margin-top:12px;padding-top:12px;border-top:1.5px solid currentColor;font-weight:600}
+
+/* задалсан гэр */
+.parts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,430px) minmax(0,1fr);gap:0 28px;max-width:1240px;margin:70px auto 0}
+.parts img{grid-area:1/2;width:100%}
+.lab{position:relative}.lab div{position:absolute;width:100%;translate:0 -50%;top:var(--y);border-bottom:2px solid currentColor;padding-bottom:8px}
+.lab .x{font-size:clamp(38px,4.6vw,68px)}.lab.l{text-align:right}
+.lab p{font-size:17px;line-height:1.3}.lab.l p{margin-left:auto}
+.odd{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px clamp(24px,5vw,70px);align-items:center;background:var(--ye);color:#0a0a0a;border-radius:26px;padding:clamp(26px,4vw,54px);max-width:1240px;margin:80px auto 0;rotate:-1deg}
+.odd .x{font-size:clamp(66px,10vw,150px)}
+
+/* 81 */
+.n81{text-align:center;overflow:hidden}
+.n81 .x{font-size:min(78vw,118vh);line-height:.74;padding:.04em 0 .03em;background:url(img/lookup.webp) 50% 50%/cover;-webkit-background-clip:text;background-clip:text;color:transparent}
+.n81 h2{font-size:clamp(48px,8.4vw,132px);margin-top:.35em}
+
+/* хэмжилт */
+.eq{display:grid;grid-template-columns:1fr auto 1fr;gap:10px clamp(16px,4vw,64px);max-width:1240px;margin:64px auto 0;text-align:center;align-items:start}
+.eq .x{font-size:clamp(110px,23vw,340px);line-height:.8}.eq img{width:clamp(110px,24vw,330px);margin:auto}
+.eq p{margin:20px auto 0;max-width:26ch;line-height:1.35}
+.eq b{display:block;font-size:22px}
+.say{display:grid;grid-template-columns:1fr 1fr;gap:20px;max-width:1240px;margin:80px auto 0}
+.say div{border-radius:26px;padding:32px;background:#fff;color:#0a0a0a}.say div+div{background:#0a0a0a;color:#fff}
+.say h3{font-size:clamp(44px,5vw,72px);margin-bottom:16px}
+
+/* явц */
+.do{display:grid;grid-template-columns:1fr 1fr;gap:clamp(28px,6vw,90px);max-width:1240px;margin:80px auto 0}
+.do h3{font-size:clamp(64px,9vw,132px)}.do ul{list-style:none;margin:20px 0 0;padding:0;font-size:20px;line-height:1.35}
+.do li{border-top:2px solid currentColor;padding:15px 0}
+.do div:nth-child(2) h3{color:transparent;-webkit-text-stroke:2px #0a0a0a}
+.when{max-width:1240px;margin:90px auto 0}
+.when div{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:20px;align-items:center;border-top:2px solid currentColor;padding:16px 0 10px;transition:padding .3s,background .3s}
+.when div:hover{background:var(--or);padding-left:20px}
+.when .x{white-space:nowrap;font-size:clamp(52px,8vw,116px);font-variant-numeric:tabular-nums}.when p{font-size:clamp(18px,1.9vw,26px);line-height:1.25;font-weight:500}
+
+.src{max-width:1240px;margin:auto}.src h3{font-size:clamp(48px,6vw,88px)}
+.src ol{columns:2;column-gap:60px;padding-left:1.3em;margin:30px 0 0}.src li{break-inside:avoid;margin-bottom:16px;overflow-wrap:anywhere}
+
+.end{text-align:center;padding-bottom:40px}
+.end ol{list-style:none;padding:0;margin:44px auto;font-size:clamp(20px,2vw,28px);line-height:1.35;display:grid;gap:14px}
+.end img{width:min(56vw,560px);margin:70px auto -8vw;animation:turn 40s linear infinite}
+.end .pill{background:var(--or);border-color:var(--or);color:#0a0a0a;min-height:58px;font-size:20px}
+.end footer{margin-top:calc(8vw + 60px);border-top:1.5px solid #444;padding-top:22px;display:flex;flex-wrap:wrap;gap:6px 30px;justify-content:space-between;font-size:16px;text-align:left}
+@keyframes turn{50%{rotate:8deg;translate:0 -14px}}
+
+/* дипломын бичвэрээс */
+.aim{font-family:"Onest",Arial,sans-serif;text-transform:none;letter-spacing:-.01em;font-size:clamp(28px,3.9vw,58px);line-height:1.24!important;font-weight:700;max-width:21em;margin:0 auto;text-align:center;text-wrap:balance}
+.tasks{list-style:none;padding:0;margin:34px auto 0;max-width:1240px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:44px 34px}
+.tasks li{border-top:2px solid currentColor;padding-top:18px;font-size:19px;line-height:1.4}.tasks .x{display:block;font-size:84px;line-height:.8;margin-bottom:18px}
+.wide{max-width:1240px;margin:70px auto 0}.wide table{margin:0}.wide td,.wide th{font-size:18px;line-height:1.4;padding:18px 24px 18px 0;border-color:currentColor}
+.wide thead th{border:0;padding-block:0 12px;font-size:16px}.wide tr.me>*{background:var(--ye);color:#0a0a0a;border-color:var(--ye)}.wide tr.me>:first-child{padding-left:18px}
+.find{font-size:clamp(34px,4.6vw,68px);max-width:17em;margin:70px auto 0;text-align:center;text-wrap:balance;line-height:1.02}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px 34px;max-width:1240px;margin:110px auto 0}
+.trio h3{font-size:clamp(42px,4.8vw,70px);padding:16px 20px 18px;border-radius:20px;color:#0a0a0a;background:var(--c)}
+.trio dl,.zone dl{margin:10px 0 0}.trio dl div,.zone dl div{grid-template-columns:118px minmax(0,1fr)}.trio dl div:first-child{border:0}
+.zone{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:34px clamp(28px,5vw,80px);align-items:center;max-width:1240px;margin:70px auto 0}
+.zone img{border-radius:26px;width:100%}.zone dl div{padding:18px 0}.zone dd{font-size:18px}
+#sys .two{max-width:1240px;margin-inline:auto}#sys table{font-size:18px}
+#test table{font-size:18px}#test th,#test td{border-color:#8ea6ee}
+
+@media(max-width:860px){
+ .tasks,.trio,.zone{grid-template-columns:minmax(0,1fr)}.tasks{gap:30px}.tasks li{display:grid;grid-template-columns:56px minmax(0,1fr);gap:8px}.tasks .x{font-size:52px;margin:0}
+ .wide thead{position:absolute;clip-path:inset(50%)}.wide tr{display:block;border-top:1.5px solid currentColor;padding:16px 0}.wide th,.wide td{display:block;border:0;padding:0 0 6px}.wide tr.me{background:var(--ye);border-radius:20px;border-color:var(--ye);padding:18px}.wide tr.me>:first-child{padding-left:0}
+ .stg,.stg:nth-child(2),.walk,.two,.flow,.where{grid-template-columns:minmax(0,1fr)}.stg:nth-child(2) .pl{order:0}.walk .txt,.walk h3{min-height:0}.three{margin-top:60px}
+ .split{grid-template-columns:minmax(0,1fr)}.split div{border-radius:26px 26px 0 0}.split div+div{border-radius:0 0 26px 26px;padding-inline:26px}
+ .flow{gap:30px}.where div+div::before{left:26px;top:-38px;rotate:90deg}.where div+div{padding-top:40px}
+ .jobs li{grid-template-columns:56px minmax(0,1fr)}.jobs .x{font-size:52px}.jobs aside{grid-column:2}
+ .tabs{flex-wrap:nowrap;overflow-x:auto;justify-content:start;margin-inline:calc(-1*var(--g));padding:4px var(--g);scrollbar-width:none}.tabs button{flex:none}
+ dl div{grid-template-columns:104px minmax(0,1fr)}table{font-size:16px}.out{font-size:32px}.ok{font-size:15px;padding:6px 12px}
+ .logo span{display:none}
+ .jump{left:var(--g);right:auto;bottom:auto;top:92px;gap:6px}.jump .pill{padding:0 15px;min-height:44px;font-size:16px}
+ .pin h1{font-size:min(22vw,11svh);line-height:1.05;padding-bottom:9vh}.pin h1 span{flex-direction:column;gap:0}#win{width:3.9em;height:1.15em;margin:.06em 0 .04em}
+ h2,.fill .x{line-height:1.02!important}.eq b{text-wrap:balance}.when div{grid-template-columns:max-content minmax(0,1fr)}.when .x{font-size:46px;min-width:3.3em}
+ .cap{bottom:auto;top:152px}.tag{text-align:center}
+ .foot p:last-child{display:none}
+ .parts{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:0 14px}.parts img{grid-area:1/2}.lab.l{grid-area:1/1}.lab.r{display:contents}.lab.r div{position:static;translate:none;grid-column:1/-1;padding:16px 0 8px}
+ .lab.l{text-align:left}.lab.l p{margin:0}.lab.l p:not(.x){font-size:15px}
+ .odd,.say,.do{grid-template-columns:minmax(0,1fr)}
+ .eq p{font-size:16px}.eq b{font-size:18px}.src ol{columns:1}
+ .eq{gap:10px}.eq .mid{order:3;grid-column:1/-1;margin-top:30px}.eq{grid-template-columns:1fr 1fr}.eq img{width:62vw}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}#load{display:none}}
+</style></head><body class="k">
+
+<div id="load" aria-hidden="true"><div class="x"><span>Монгол гэр</span><span>угсрах VR</span></div></div>
+
+<header><a class="logo x" href="#top" aria-label="Гэр угсрах VR, эхлэл"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="4" aria-hidden="true"><g id="wheel"><circle cx="24" cy="24" r="21"/><circle cx="24" cy="24" r="8"/><path d="M24 3v42M3 24h42M9 9l9.4 9.4M39 9l-9.4 9.4M9 39l9.4-9.4M39 39l-9.4-9.4"/></g></svg><span>Гэр угсрах VR</span></a><button id="open" class="x" aria-haspopup="dialog">Цэс +</button></header>
+<dialog id="menu" aria-label="Цэс"><button id="shut" class="x">Хаах ×</button><nav class="x"><a href="#top">Угсралт</a><a href="#goal">Зорилго</a><a href="#before">Өмнөх ажлууд</a><a href="#hand">Гурван хөдөлгөөн</a><a href="#all">Арван алхам</a><a href="#ger">Гэрийн бүтэц</a><a href="#sys">Систем</a><a href="#how">Хийх арга</a><a href="#test">Туршилт</a><a href="#now">Явц</a></nav></dialog>
+
+<main>
+<section class="film" id="top" data-c="k" aria-label="Гэрийн угсралт"><div class="pin">
+<h1 aria-label="Монгол гэрийг гараараа угсарч сур"><span><b>Монгол</b><b>гэрийг</b></span><span><b>гараараа</b><i id="win"></i></span><span><b>угсарч</b><b>сур</b></span></h1>
+<canvas id="c" role="img" aria-label="Тал нутагт 5 ханат гэр тооноос бүрээс хүртэл угсрагдаж байна"></canvas>
+<div class="foot" id="foot"><p>Монгол гэр угсрах виртуал бодит байдлын сургалтын систем: хөгжүүлэлт ба үнэлгээ. ШУТИС, МХТС, дипломын ажил 2027.</p><p>Доош гүйлгээд гэрээ угсраарай ↓</p></div>
+<div class="cap" id="cap"><small></small><div class="x"></div><p></p></div>
+<div class="jump" id="jump"></div>
+</div></section>
+
+<section class="fill" data-c="k"><p class="tag">Дипломын ажлын тухай</p><div class="x" id="fill"></div>
+<p class="sub" style="margin-top:60px">Хэрэглэгч Quest 3 зүүж, 5 ханат гэрийг бүрэн хэмжээгээр нь гараараа угсарч сурах юм. ЮНЕСКО монгол гэрийн уламжлалт урлал, зан үйлийг 2013 онд соёлын биет бус өвд бүртгэсэн. Хотод өссөн залууст гэр барилцах боломж ховор тул энэ сэдвийг сонгосон.</p></section>
+
+<section id="goal" data-c="w"><p class="tag">Зорилго</p><h2 class="aim">Монгол гэр угсрах дарааллыг заах VR сургалтын системийг Quest&nbsp;3 дээр хөгжүүлж, хэрэглэгчийн мэдлэгт үзүүлэх нөлөөг хэмжих.</h2>
+<p class="tag" style="margin-top:100px">Зорилт</p>
+<ol class="tasks"><li><span class="x" aria-hidden="true">1</span>Гэрийн бүтэц, эд ангийн нэршил, угсрах дарааллыг эх сурвалжаар баталгаажуулах</li><li><span class="x" aria-hidden="true">2</span>5 ханат гэрийн 3D загварыг Quest 3-т тохируулж бэлтгэх</li><li><span class="x" aria-hidden="true">3</span>Эд ангийг гараар барьж, зөв байранд нь тавих механикийг Unreal Engine дээр хөгжүүлэх</li><li><span class="x" aria-hidden="true">4</span>Дөрвөн алхамт угсралт, заавар, алдааны тайлбар, үйлдлийн бүртгэлийг нэгтгэх</li><li><span class="x" aria-hidden="true">5</span>15-аас доошгүй хүнээр туршиж, мэдлэг, хэрэглэхэд хялбар байдал, тав тухыг хэмжих</li><li><span class="x" aria-hidden="true">6</span>Үр дүнг боловсруулж, дипломын бичвэр, үзүүлэн бэлтгэх</li></ol></section>
+
+<section id="before" data-c="w" style="padding-top:90px"><p class="tag">Судлагдсан байдал</p><h2>Өмнө нь юу хийсэн бэ</h2>
+<div class="wide"><table><thead><tr><th scope="col">Ажил</th><th scope="col">Юу хийсэн</th><th scope="col">Угсралттай холбоотой нь</th></tr></thead><tbody>
+<tr><th scope="row">4D Гэр, 2016</th><td>Карт уншуулж 3D гэр, асуулт үзүүлдэг хүүхдийн iPad апп</td><td>Угсрах маягийн тоглоомтой. Нийтэлсэн үнэлгээ олдоогүй.</td></tr>
+<tr><th scope="row">Э.Маргад, 2023<br>Дебрецений их сургууль</th><td>Монгол гэрээр аялах VR, Blender ба Unity дээр</td><td>Хураангуйд нь угсралт заах талаар дурдаагүй.</td></tr>
+<tr><th scope="row">Yurt Portal, 2025</th><td>Киргиз гэр доторх соёлын туршлага. Зочныг нүүдэлчний дүрээр тусгана.</td><td>Угсралтын даалгавар биш.</td></tr>
+<tr><th scope="row">Б.Түмэн-Өлзий, 2025<br>ШУТИС</th><td>Гэрийн 3D загвар, 360° аялал</td><td>Барих явцыг анимэйшнээр үзүүлсэн.</td></tr>
+<tr class="me"><th scope="row">Энэ ажил, 2027</th><td>Quest 3 дээрх VR сургалт</td><td>Хэрэглэгч гараараа угсарна. Мэдлэгийг нь өмнө, дараа хэмжинэ.</td></tr></tbody></table></div>
+<p class="find x">Гэр угсрахыг гараар хийлгэж, сурсныг нь хэмжсэн судалгаа бидний хайлтаар олдоогүй</p>
+<div class="say"><div style="background:var(--gr)"><h3>VR видеоноос дээр үү</h3><p>Угсралтын туршилтуудад ойролцоо үр дүн гарсан. 20 хүнтэй нэг туршилтад сургалтад нь видео 97.5 секунд, VR 252 секунд зарцуулсан. Хоёр долоо хоногийн дараа угсрах хугацаа нь ялгаагүй байв. 20 хүний 16 нь VR-ийг илүүд үзсэн.</p></div><div><h3>Тэгвэл яагаад VR вэ</h3><p>Бодит гэр, том талбай, олон хүн цуглуулахгүйгээр бүрэн хэмжээтэй гэрийг дахин дахин угсарч болно. Эд ангийн нэр, үүргийг гарт нь барьж байхад нь тайлбарлана.</p></div></div></section>
+
+<section id="hand" data-c="k"><p class="tag">Дипломын ажлын гол онцлог</p><h2>Унь угсрах гурван хөдөлгөөн</h2>
+<p class="sub">VR дотор унь өөрөө нисэж очихгүй. Та тоонын нүхэнд шургуулж, ханын толгойд суулгаж, сагалдаргыг өлгөнө. Доорх улбар шар цагиргийг чирээд үзээрэй.</p>
+<div class="three"><article class="stg" style="--c:var(--ye)"><div class="pl" id="s1"></div><div class="txt"><h3><b>1</b>Тоононд шургуулах</h3><p>Униний үзүүрийн 43 мм шипийг тоонын нүхэнд онож, нүхний тэнхлэгийн дагуу түлхэнэ. Өнцөг нь зөрвөл орохгүй.</p><dl><div><dt>Таны гар</dt><dd>Үзүүрийг нүхэнд ойртуулж, налууг нь тааруулж, түлхэж оруулна</dd></div><div><dt>Анимэйшн</dt><dd>Сүүлийн хэдэн миллиметрт тулгаж суулгана</dd></div><div><dt>Мэдрэгдэх нь</dt><dd>Модны үрэлт, чимээ, гарын чичиргээ</dd></div></dl></div></article><article class="stg" style="--c:var(--gr)"><div class="pl" id="s2"></div><div class="txt"><h3><b>2</b>Ханын толгойд суулгах</h3><p>Хамгийн гол хөдөлгөөн. Үзүүр нь тооноос гарахгүй, эргэх цэг болно. Унь сунахгүй тул бүдүүн үзүүр нь зөвхөн нуман замаар бууна.</p><dl><div><dt>Таны гар</dt><dd>Бүдүүн үзүүрийг барьж, ханын толгойн салаа руу буулгана</dd></div><div><dt>Анимэйшн</dt><dd>Салаанд зөөлөн суулгана</dd></div><div><dt>Шалгах нь</dt><dd>Униний урт өөрчлөгдөөгүй, зөв салаан дээр ирсэн эсэх</dd></div></dl></div></article><article class="stg" style="--c:var(--or)"><div class="pl" id="s3"></div><div class="txt"><h3><b>3</b>Сагалдарга өлгөх</h3><p>Унийг нэвт цоолж, хоёр талаас нь гарсан уяан гогцоог барьж тэлээд, дотор талын модны үзүүр дээгүүр давуулна. Гогцоо гулсаж сууж, чангарна.</p><dl><div><dt>Таны гар</dt><dd>Гогцоог барьж, тэлж, модны үзүүр дээгүүр давуулна</dd></div><div><dt>Анимэйшн</dt><dd>Гогцоог гулсуулж чангална</dd></div><div><dt>Эцэст нь</dt><dd>«Унь бэхлэгдлээ» гэж зөвхөн энэ шатны дараа гарна</dd></div></dl></div></article></div>
+<div class="rule"><div class="split"><div><p class="x">90–95%</p><p>Замын энэ хэсгийг таны гар туулна</p></div><div><p class="x">5–10%</p><p>Анимэйшн</p></div></div>
+<div class="two"><div><h3>Анимэйшн хэзээ эхлэх вэ</h3><p>Байрлал, өнцөг, чиглэл, атгалт дөрөв зөв болсны дараа. Хөдөлгөөн таны гар яг хаана байгаа тэр цэгээс үргэлжилнэ. Эд анги үсэрч байрлахгүй.</p><p>Гараа эрт тавивал унь унана. Систем таны өмнөөс гүйцээхгүй.</p></div>
+<div><h3>Зөвшөөрөх зай</h3><table><tr><th scope="row">Тоононд шургуулах</th><td>Нүхнээс 50 мм, налуугийн зөрүү 10° дотор</td></tr><tr><th scope="row">Толгойд суулгах</th><td>Салаанаас 50 мм дотор</td></tr><tr><th scope="row">Сагалдарга өлгөх</th><td>Гогцоо модны үзүүрийг 40 мм дотор давсан</td></tr></table><p class="note" style="margin-top:12px">Эхний тохируулга. VR дээр туршиж засна.</p></div></div>
+<h3 style="font-size:clamp(40px,4.6vw,68px);margin-top:110px">Нэг унь угсрах дараалал</h3>
+<ol class="flow"><li><p>Унийг барина</p><p>Тоонын нүх рүү чиглүүлнэ</p><p class="q">Байрлал, өнцөг зөв үү?<small>Үгүй бол буцаж чиглүүлнэ</small></p><p class="a">Нүхэнд шургуулах анимэйшн</p></li><li><p>Үзүүр тоононд тогтоно</p><p>Бүдүүн үзүүрийг доошлуулна</p><p class="q">Ханын толгойд ирсэн үү?<small>Үгүй бол буулгасаар байна</small></p><p class="a">Толгойд суулгах анимэйшн</p></li><li><p>Сагалдаргыг барина</p><p>Ханын толгой дээгүүр авчирна</p><p class="q">Модны үзүүрийг давсан уу?<small>Үгүй бол дахин тэлнэ</small></p><p class="a">Гогцоо өлгөх анимэйшн</p></li></ol><p class="flow-end x">Унь бүрэн бэхлэгдлээ</p>
+<div class="say vs"><div><h3>2025 оны ажил</h3><p>Б.Түмэн-Өлзий гэрийн 3D загвар, барих анимэйшн, 360° аялал хийсэн. Үзэгч угсралтыг харна. VR болгохыг цаашдын ажил гэж санал болгосон.</p></div><div><h3>Энэ ажил</h3><p>Хэрэглэгч угсралтыг өөрөө хийнэ. Анимэйшн үзүүлэхгүй, зөвхөн зөв хийсэн хөдөлгөөнийг тогтооно. Гар ба анимэйшний туулсан замыг систем тоолж бүртгэнэ.</p></div></div></div></section>
+
+<section id="all" data-c="b"><p class="tag">Бүтэн угсралт</p><h2>Эвхмэл ханаас өрх хүртэл</h2>
+<p class="sub">Арван алхам бүр мөн л гараар хийх хөдөлгөөн. Алхмаа сонгоод, чирээд үзээрэй.</p>
+<div class="tabs" id="tabs" role="group" aria-label="Угсралтын алхам"></div>
+<div class="walk"><div class="pl" id="wk"></div><div class="txt" id="wt"></div></div>
+<p class="sub" style="font-size:17px;margin-top:60px">Хөдөлгөөнийг Groovy Yurts-ийн зурагтай заавар, mongolyurt.com, ICH Courier, shuurhai.mn-ээс авсан. Эх сурвалжууд хоёр газар зөрдөг: хаалгыг ханаас өмнө эсвэл дараа, туургыг дээврээс өмнө эсвэл дараа тавина. Гэр барьдаг хүнээр шалгуулна.</p></section>
+
+<section id="steps" data-c="w"><p class="tag">Хэрэглэгч угсарч, систем шалгана</p><h2>VR угсралтын дөрвөн алхам</h2>
+<div class="row" id="row" tabindex="0" role="group" aria-label="Дөрвөн алхмын картууд"></div></section>
+
+<section id="ger" data-c="w" style="padding-top:40px"><p class="tag">Хэнтийн Өмнөдэлгэрийн 5 ханат гэр</p><h2>Гэрийн бүтэц, хэмжээ</h2>
+<p class="sub">Хэмжээг 2025 онд хэвлэгдсэн судалгааны өгүүллээс авсан. Эд анги бүр нэр, хэмжээ, байрлалтайгаа 56 мөр бүртгэлд орсон.</p>
+<div class="parts"><div class="lab l"><div style="--y:8%"><p class="x">5.64 м</p><p>Гэрийн диаметр</p></div><div style="--y:43%"><p class="x">1.27 м</p><p>Тоонын диаметр</p></div><div style="--y:75%"><p class="x">2.56 м</p><p>Баганын урт</p></div></div>
+<img src="img/explode.webp" width="931" height="1718" alt="Задалсан гэр: дээрээс доош гадар бүрээс, дээвэр, тооно, унь, багана, хана, хаалга">
+<div class="lab r"><div style="--y:25%"><p class="x">2 давхар</p><p>Эсгий дээвэр, цагаан гадар бүрээс</p></div><div style="--y:60%"><p class="x">81 унь</p><p>75 нь ханын толгойд, 6 нь хаалганы тотгонд</p></div><div style="--y:90%"><p class="x">5 хана</p><p>Хаалга 1.00 × 1.34 м</p></div></div></div>
+<div class="odd"><p class="x">2.26<br>≠ 2.53</p><div><p style="font-size:22px;font-weight:700">Униний уртын зөрүү</p><p style="margin-top:10px">Өгүүлэлд униний уртыг 2.26 м гэсэн. Гэтэл диаметр, тооно, баганын өндрийг нь нийлүүлэхэд унь 2.53 м байж хүрнэ. Загварыг 2.53 м-ээр хийж, зөрүүг тэмдэглэсэн. Тоононд орох шип, ханаас гадагш гарах бөгсийг нэмбэл нийт 2.62 м.</p></div></div>
+<div class="trio"><div style="--c:var(--or)"><h3>Яс мод</h3><dl><div><dt>Хана</dt><dd>Эвхэгддэг сараалж, гэрийн тойрог</dd></div><div><dt>Хаалга</dt><dd>Ханатай уягдаж тойргийг хаана</dd></div><div><dt>Тооно</dt><dd>Дээврийн оройн цагираг</dd></div><div><dt>Багана</dt><dd>Тооныг доороос тулах хоёр тулгуур</dd></div><div><dt>Унь</dt><dd>Тооныг ханын толгойтой холбоно</dd></div></dl></div>
+<div style="--c:var(--ye)"><h3>Бүрээс</h3><dl><div><dt>Туурга</dt><dd>Ханыг гаднаас нь бүрэх эсгий</dd></div><div><dt>Дээвэр</dt><dd>Униудыг бүрэх эсгий</dd></div><div><dt>Гадар бүрээс</dt><dd>Эсгийн гадуурх цагаан даавуу</dd></div><div><dt>Өрх</dt><dd>Тооныг хучиж, нээж хаадаг</dd></div></dl></div>
+<div style="--c:var(--gr)"><h3>Холбоос</h3><dl><div><dt>Сагалдарга</dt><dd>Унийг ханын толгойд тогтоох гогцоо</dd></div><div><dt>Ханын боолт</dt><dd>Ханануудыг хооронд нь, хаалгатай уяна</dd></div><div><dt>Тооны оосор</dt><dd>Тооныг хананд татаж, гэрийн хэвийг тохируулна</dd></div><div><dt>Хошлон</dt><dd>Бүрээсийг гаднаас нь татаж бүсэлнэ</dd></div></dl></div></div></section>
+
+<section class="n81" data-c="k"><div class="x" role="img" aria-label="81">81</div><h2>унь бүр өөрийн нүхтэй</h2><p class="sub">Дээрх тоон дотор харагдаж байгаа нь загварын дотроос дээш харсан тооно.</p></section>
+
+<section id="inside" data-c="w"><p class="tag">Гэрийн дотор</p><h2>Дотоод зохион байгуулалт</h2>
+<div class="zone"><img src="img/inside.webp" width="1200" height="1320" loading="lazy" alt="Хаалганаас хоймор тийш харсан гэрийн дотор тал: голд зуух, хойно авдар, хоёр талд ор">
+<div><dl><div><dt>Хоймор</dt><dd>Хаалганы эсрэг, хойд тал. Хүндэтгэлийн газар, авдар, шүтээн байрлана.</dd></div><div><dt>Баруун тал</dt><dd>Эрэгтэйн тал. Эмээл хазаар, айрагны хөхүүр, зочны ор.</dd></div><div><dt>Зүүн тал</dt><dd>Эмэгтэйн тал. Усны сав, гал тогооны хэрэгсэл, эздийн ор.</dd></div><div><dt>Голомт</dt><dd>Зуух, тулга тооны яг доор.</dd></div></dl>
+<p style="margin-top:22px">Баруун, зүүнийг хаалга руу харж нэрлэдэг. Тиймээс хаалгаар орж ирсэн хүний зүүн гарт баруун тал нь таарна.</p>
+<p class="note" style="margin-top:14px">Тавилга 3D загварт бий. Дипломын VR угсралтад тавилга байрлуулах алхам орохгүй.</p></div></div></section>
+
+<section id="sys" data-c="k"><p class="tag">Системийн шаардлага, бүтэц</p><h2>Систем яаж ажиллах вэ</h2>
+<p class="sub">Дипломын II бүлэгт 10 функциональ, 8 функциональ бус шаардлага тодорхойлсон. Шаардлага бүр шалгах аргатай.</p>
+<div class="two"><div><h3>Таван хэсэг</h3><table><tr><th scope="row">Барих</th><td>Эд ангийг авч, зөөж, эргүүлнэ</td></tr><tr><th scope="row">Холбох</th><td>Зөв цэг, зөв өнцөгт ирснийг таньж тогтооно</td></tr><tr><th scope="row">Дараалал</th><td>Одоо аль алхам, аль эд анги вэ гэдгийг мэднэ. Буруу алхмыг зөвшөөрөхгүй, шалтгааныг хэлнэ.</td></tr><tr><th scope="row">Заавар, карт</th><td>Дараагийн эд анги, очих цэгийг тодруулж, нэр, үүргийг харуулна</td></tr><tr><th scope="row">Бүртгэл</th><td>Хугацаа, алдаа, тусламж авсан тоог хадгална</td></tr></table></div>
+<div><h3>Зорилтот утга</h3><table><tr><th scope="row">Кадрын хурд</th><td>Секундэд 72, кадр бүр 13.9 мс-ээс хэтрэхгүй</td></tr><tr><th scope="row">Зурах дуудлага</th><td>300-аас хэтрэхгүй</td></tr><tr><th scope="row">Гурвалжин</th><td>Нэг кадрт 1.3 саяас хэтрэхгүй</td></tr><tr><th scope="row">Хэмжээ</th><td>Жишиг гэрээс ±1 см. Униний уртыг тусад нь тайлбарласан.</td></tr><tr><th scope="row">Хэл</th><td>Заавар, карт бүгд монголоор</td></tr><tr><th scope="row">Төхөөрөмж</th><td>Quest 3 дангаараа, компьютергүй</td></tr></table><p class="note" style="margin-top:12px">Эдгээрийг Quest 3 дээр хараахан хэмжээгүй.</p></div></div>
+<p class="sub" style="text-align:center;margin-top:80px">Эд анги, алхам, картын текстийг кодонд биш, хүснэгтэд хадгална. Гэр барьдаг хүн дарааллыг засвал хүснэгтийн мөрийг л солино.</p></section>
+
+<section id="how" data-c="w"><p class="tag">1-р алхам хийгдэж байна, бусад нь төлөвлөгөө</p><h2>Яг юуг, хаана, яаж хийх вэ</h2>
+<div class="where"><div style="background:var(--ye)"><small>Компьютер дээр</small><h3>Blender</h3><p>Гэрийн эд ангийн загвар, хэмжээ, холбоосын цэгүүд эндээс гарна.</p></div><div style="background:var(--or)"><small>Компьютер дээр</small><h3>Unreal 5.8</h3><p>Барих, шургуулах, суулгах, өлгөх дүрэм, чимээ, чичиргээ, шалгалт, бүртгэл энд хийгдэнэ.</p></div><div style="background:var(--gr)"><small>Нүдний шил дээр</small><h3>Quest 3</h3><p>Бэлэн програм энд сууна. Хэрэглэгч хоёр гараараа гэрээ угсарна.</p></div></div>
+<ol class="jobs"><li><span class="x" aria-hidden="true">1</span><div><h3>Загвараа бэлтгэх</h3><p>Гэрийг эд ангиар нь салгаж, унь бүрийн эргэх цэгийг үзүүрт нь тавина. Quest 3 даах хэмжээнд хөнгөлөх ажил дууссан: 2.15 сая гурвалжин 529 мянга болсон. Одоо үлдсэн эд ангийг Unreal руу гаргана.</p></div><aside><p><b>Хаана</b>Blender</p><p><b>Бэлэн гэж үзэх нь</b>81 унь, 5 хана, сагалдарга тус тусдаа, хэмжээ нь зөв орсон</p></aside></li><li><span class="x" aria-hidden="true">2</span><div><h3>Unreal төслөө үүсгэх</h3><p>Unreal-ийн VR Template-ээс эхэлнэ. Энэ загвар OpenXR дээр ажилладаг, гараар барих GrabComponent-той.</p></div><aside><p><b>Хаана</b>Unreal Engine 5.8</p><p><b>Бэлэн гэж үзэх нь</b>Quest 3-ыг Link-ээр холбож, VR Preview дотор юм барьж болдог</p></aside></li><li><span class="x" aria-hidden="true">3</span><div><h3>Барих хөдөлгөөнийг өөрчлөх</h3><p>Бэлэн барилт нь юмыг гарт шууд наадаг. Униний хөдөлгөөнийг нүх, ханаар хязгаарлах хэрэгтэй тул GrabComponent-ийн Custom төрөл дээр өөрийн дүрмийг бичнэ.</p></div><aside><p><b>Хаана</b>Unreal, C++ ба Blueprint</p><p><b>Бэлэн гэж үзэх нь</b>Унь гарыг дагахдаа хана, тооныг нэвтрэхгүй</p></aside></li><li><span class="x" aria-hidden="true">4</span><div><h3>1-р шат: шургуулах</h3><p>Тоонын 81 нүх бүрт байрлал, тэнхлэгийг тэмдэглэнэ. Үзүүр зөвшөөрөх зайд ороход гарын хөдөлгөөнийг зөвхөн тэр тэнхлэгийн дагуу дамжуулна.</p></div><aside><p><b>Хаана</b>Unreal, C++ ба Blueprint</p><p><b>Бэлэн гэж үзэх нь</b>43 мм замыг гар туулж, буцааж сугалж болдог</p></aside></li><li><span class="x" aria-hidden="true">5</span><div><h3>2-р шат: суулгах</h3><p>Үзүүрийг эргэх цэг болгож тогтооно. Гарын байрлалаас зөвхөн өнцгийг авах тул униний урт хэзээ ч өөрчлөгдөхгүй.</p></div><aside><p><b>Хаана</b>Unreal, Physics Constraint</p><p><b>Бэлэн гэж үзэх нь</b>Бүдүүн үзүүр нуман замаар бууж, V салаанд сууна</p></aside></li><li><span class="x" aria-hidden="true">6</span><div><h3>3-р шат: сагалдарга</h3><p>Гогцоог хэдэн цэгээс тогтсон уян олс болгоно. Unreal-ийн бэлэн Cable Component-ийн мөргөлдөх горим туршилтын шатанд байгаа, тооцоо ихтэй тул хөнгөн хувилбарыг өөрөө хийнэ.</p></div><aside><p><b>Хаана</b>Unreal, C++ ба Blueprint</p><p><b>Бэлэн гэж үзэх нь</b>Гогцоо тэлж, модны үзүүрийг давж, чангарна</p></aside></li><li><span class="x" aria-hidden="true">7</span><div><h3>Мэдрэмж ба бүртгэл</h3><p>Үрэлтийн чимээ, гарын чичиргээг хөдөлгөөний хурдад тааруулна. Гар ба анимэйшний туулсан замыг миллиметрээр бүртгэнэ.</p></div><aside><p><b>Хаана</b>Unreal</p><p><b>Бэлэн гэж үзэх нь</b>90–95 хувийн зарчим бүртгэлээс харагдана</p></aside></li><li><span class="x" aria-hidden="true">8</span><div><h3>Quest 3 дээр суулгах</h3><p>Компьютерт Android Studio, SDK, NDK суулгаж, шилний хөгжүүлэгчийн горимыг асаана. Platforms, Android, Package Project цэсээр APK гаргаж, USB-ээр суулгана.</p></div><aside><p><b>Хаана</b>Windows, Quest 3</p><p><b>Бэлэн гэж үзэх нь</b>Компьютергүй, зөвхөн шилэн дээр ажиллана</p></aside></li><li><span class="x" aria-hidden="true">9</span><div><h3>Турших, засах</h3><p>Эхлээд гэр барьж чаддаг хүнээр хөдөлгөөн, дарааллыг шалгуулна. Дараа нь 18 хүнтэй туршилт хийнэ.</p></div><aside><p><b>Хаана</b>Quest 3</p><p><b>Бэлэн гэж үзэх нь</b>Секундэд 72 кадр, ноцтой алдаагүй, 15-аас доошгүй хүн дуусгасан</p></aside></li></ol>
+<div class="today"><h3>Өнөөдрийн байдал</h3><p>3D загвар бэлэн, Quest 3-т зориулж хөнгөлсөн. Эсгий, бүрээс, хошлонг Unreal 5.8-д туршиж оруулсан. VR програм хараахан эхлээгүй. Дараагийн алхам нь Quest 3 дээр анхны хувилбарыг ажиллуулах.</p></div></section>
+
+<section id="test" data-c="b"><p class="tag">2027 оны 4-р сарын 12–23</p><h2>Хэрэглэгчийн туршилт</h2>
+<p class="sub">18 хүн урьж, дор хаяж 15 хүнээр бүрэн дуусгуулна.</p>
+<div class="eq"><div><p class="x" style="margin:0 auto">19</p><p><b>Өмнөх тест, 19 оноо</b>12 асуулт, 7 алхмыг дараалуулах</p></div>
+<div class="mid"><img src="img/vr4.webp" alt="Бүрэн угсарсан гэр"><p><b>VR дотор угсрах</b>Хугацаа, алдаа, тусламж авсан тоог систем бүртгэнэ</p></div>
+<div><p class="x" style="margin:0 auto">19</p><p><b>Дараах тест, 19 оноо</b>Мөн хэрэглэхэд хялбар эсэх, толгой эргэх эсэх асуулга</p></div></div>
+<div class="say"><div><h3>Юуг мэдэх вэ</h3><p>Нэг хүний мэдлэг угсралтын өмнө, дараа хэр өөрчлөгдсөнийг. Хялбар байдлын SUS оноо 68-аас дээш, зургийн хурд секундэд 72 кадр байх зорилттой.</p></div><div><h3>Юуг батлахгүй вэ</h3><p>VR видео, номоос дээр гэдгийг батлахгүй. Харьцуулах бүлэггүй тул зөвхөн өмнөх, дараах зөрүүг хэлнэ.</p></div></div>
+<div class="two" style="max-width:1240px;margin-inline:auto"><div><h3>Юугаар хэмжих вэ</h3><table><tr><th scope="row">Мэдлэг</th><td>19 онооны тест. Дараах оноо өмнөхөөс өндөр байх</td></tr><tr><th scope="row">Хялбар байдал</th><td>SUS асуулга 68-аас дээш, 80 хувь нь тусламжгүй дуусгах</td></tr><tr><th scope="row">Тав тух</th><td>SSQ асуулга, өмнө ба дараа. Толгой эргэх нь бага нэмэгдэх</td></tr><tr><th scope="row">Тогтвортой байдал</th><td>OVR Metrics Tool, секундэд 72 кадр</td></tr></table></div>
+<div><h3>Яаж шударга байлгах вэ</h3><table><tr><th scope="row">Тооцоо</th><td>Хосолсон t-тест</td></tr><tr><th scope="row">Хяналтын асуулт</th><td>VR-д заадаггүй 4 асуулт нэмнэ. Тестийг давтсанаас оноо өссөн үү гэдгийг үүгээр харна.</td></tr><tr><th scope="row">Оролцогч</th><td>18-аас дээш настай, зөвшөөрлийн хуудас бөглөсөн</td></tr><tr><th scope="row">Нууцлал</th><td>Нэр биш, дугаараар бүртгэнэ. Хүссэн үедээ зогсоно.</td></tr></table></div></div></section>
+
+<section id="now" data-c="w"><p class="tag">2026 оны 12-р сарын 17-ны байдлаар</p><h2>Одоо хаана явна</h2>
+<p class="sub">Энэ хуудасны зургууд Blender дээрх 3D загвараас гарсан. VR-ын дэлгэцийн зураг биш.</p>
+<div class="do"><div><h3>Бэлэн</h3><ul><li>5 ханат гэрийн 3D загвар, дотоод тавилгатай</li><li>Quest 3-т зориулсан хөнгөн хувилбар, 529 мянган гурвалжин</li><li>Эд ангийн 56 мөр бүртгэл</li><li>Униний гурван холбоос: шип, ханын толгой, сагалдарга</li><li>Угсралтын арван алхам, униний гурван шатны анимэйшн</li><li>Уламжлалт 12 алхмыг VR-ын алхамд буулгасан дараалал</li><li>Тест, туршилтын загвар, 54 эх сурвалж</li></ul></div>
+<div><h3>Хийнэ</h3><ul><li>Unreal Engine дээр Quest 3-ын хувилбар</li><li>Униний гурван хөдөлгөөнийг гараар хийдэг болгох</li><li>Гэр барьж чаддаг хүнээр дарааллыг шалгуулах</li><li>Хэрэглэгчийн туршилт, үр дүн</li></ul></div></div>
+
+<div class="wide"><table><thead><tr><th scope="col">Дипломын бичвэр</th><th scope="col">Агуулга</th><th scope="col">Байдал</th></tr></thead><tbody><tr><th scope="row">I бүлэг</th><td>Монгол гэр, угсралтын дараалал, VR сургалтын судалгаа</td><td>Ноорог бий, 01.31-нд дуусна</td></tr><tr><th scope="row">II бүлэг</th><td>Шаардлага, системийн бүтэц, 3D загвар</td><td>Ноорог бий, 01.31-нд дуусна</td></tr><tr><th scope="row">III бүлэг</th><td>Системийн хөгжүүлэлт</td><td>Эхлээгүй, 04.15-нд дуусна</td></tr><tr><th scope="row">IV бүлэг</th><td>Туршилт, үр дүн</td><td>Эхлээгүй, 05.09-нд дуусна</td></tr></tbody></table></div>
+<div class="when" id="when"></div></section>
+
+<section data-c="w" style="padding-top:0"><div class="src"><h3>Юунд тулгуурласан</h3><ol>
+<li>UNESCO. <a href="https://ich.unesco.org/en/RL/traditional-craftsmanship-of-the-mongol-ger-and-its-associated-customs-00872">Traditional craftsmanship of the Mongol ger and its associated customs</a>, 2013.</li>
+<li>E. Byambajav. <a href="https://doi.org/10.1080/13467581.2025.2573890">Determining the parameters of mid-century Ger components</a>, JAABE, 2025. Гэрийн хэмжээ.</li>
+<li>Groovy Yurts. <a href="https://www.sahaleeoffgrid.com/wp-content/uploads/2022/10/Groovy-Yurt-Installation-Instructions_141222-ENG-Set-up.pdf">Set-up instructions</a>. Хана, уяа, сагалдарга, тооно, бүрээс, өрхийн хөдөлгөөн.</li>
+<li>mongolyurt.com. <a href="https://www.mongolyurt.com/en/construction/frame.html">Assembly of the yurt: the frame</a>. Ханын толгой, сагалдарганы ойрын зураг.</li>
+<li>Shuurhai.mn. <a href="https://archive.shuurhai.mn/p/103859">Монгол гэр барих дараалал</a>.</li>
+<li>Epic Games. <a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/vr-template-in-unreal-engine">VR Template</a>, <a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/android-development-requirements-for-unreal-engine">Android requirements</a>.</li>
+<li>Meta. <a href="https://developers.meta.com/vr/documentation/unreal/unreal-ide-guide-android/">Build and test</a>, <a href="https://developers.meta.com/vr/documentation/native/android/mobile-device-setup/">Device setup</a>. Quest 3 дээр суулгах.</li>
+<li>L. Ganbaatar. <a href="https://ichcourier.unesco-ichcap.org/board.es?act=view&amp;b_list=12&amp;bid=A102&amp;list_no=434&amp;mid=a10202000000">Practice of constructing the Mongolian ger</a>, ICH Courier 16, 2013. Барих дараалал.</li>
+<li>J. Brooke. SUS: A “quick and dirty” usability scale, 1996.</li>
+<li>R. S. Kennedy нар. <a href="https://doi.org/10.1207/s15327108ijap0303_3">Simulator Sickness Questionnaire</a>, 1993.</li>
+<li>Соёлын өвийн үндэсний төв. <a href="https://ncch.gov.mn/ich?ItemID=4">Монгол гэрийн уламжлалт урлал, зан үйл</a>. Эд ангийн нэршил.</li>
+<li>BioRegions. <a href="https://bioregions.org/media/GerOwnersPamphlet.pdf">Traditional Mongolian ger owners pamphlet</a>, 2006. Дотоод зохион байгуулалт.</li>
+<li>Argun Trade. <a href="https://apps.apple.com/us/app/id1114403841">4D Гэр</a>, App Store, 2016.</li>
+<li>M. Enkhbayar. <a href="https://hdl.handle.net/2437/404407">Mongolian traditional yurt architecture in virtual reality</a>, University of Debrecen, 2023.</li>
+<li>A. Kanimetova нар. <a href="https://doi.org/10.1145/3706599.3719740">Yurt Portal</a>, CHI EA, 2025.</li>
+<li>S. Shen нар. <a href="https://doi.org/10.3389/frvir.2021.597487">Effects of level of immersion on virtual training transfer of bimanual assembly tasks</a>, 2021. VR ба видеоны харьцуулалт.</li>
+<li>M. Murcia-López, A. Steed. <a href="https://doi.org/10.1109/TVCG.2018.2793638">A comparison of virtual and physical training transfer of bimanual assembly tasks</a>, 2018.</li>
+<li>Meta. <a href="https://developers.meta.com/vr/documentation/unreal/unreal-debug-android/">Testing and performance analysis</a>. Зурах дуудлага, кадрын хурдны зорилт.</li>
+<li>Б.Түмэн-Өлзий. ШУТИС-ийн дипломын ажил, 2025. Гэрийн 3D загвар, барих анимэйшн, 360° аялал хийж, VR болгохыг санал болгосон. Энэ ажил тэр саналыг үргэлжлүүлж байна.</li></ol></div></section>
+
+<section class="end" data-c="k"><h2>Гэр барьж чаддаг уу?</h2><ol><li>Дээрх угсралтын дараалал таны мэддэгтэй таарч байна уу?</li><li>Загварыг минь шалгаж өгөх хүн таньдаг уу?</li></ol>
+<p class="sub" style="margin-bottom:34px">Хариугаа энэ холбоосыг танд илгээсэн хүнд бичээрэй.</p>
+<a class="pill" href="#top" id="again">Дахин угсарч үзэх ↑</a>
+<img src="img/toono.webp" width="905" height="702" alt="Хээтэй тооно, доороос нь харсан">
+<footer><span>Гүйцэтгэсэн: Т.Чимэд</span><span>Монгол гэр угсрах виртуал бодит байдлын сургалтын систем: хөгжүүлэлт ба үнэлгээ</span><span>ШУТИС, МХТС, Мультимедиа технологи, 2027</span></footer></section>
+</main>
+
+<script>{
+const $=i=>document.getElementById(i),IW=1600,IH=900,N=72,fr=[],cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),mix=(a,b,t)=>a+(b-a)*t;
+const calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
+// агуулга
+$("row").innerHTML=[["ye","vr1","Тооно, хана, хаалга",["5 хана","1 хаалга"],"Тоог голд нь тавина. Ханыг нар зөв тойруулан босгож, хаалгаа залгана.","Тооно төвдөө байгаа, хана бүр зэргэлдээхтэйгээ таарсан эсэх",-3],
+["bl","vr2","Багана тооныг өргөнө",["2 багана","2.56 м"],"Баганаар тооныг өргөж, оосроор тогтооно.","Багана, тооны холболтын цэг тохирсон эсэх",2],
+["gr","vr3","Унь өлгөнө",["81 унь","3 хөдөлгөөн"],"Унийг шургуулж, суулгаж, сагалдаргыг өлгөнө. Заримыг нь та, үлдсэнийг систем гүйцээнэ.","Унь бүрийн шип, ханын толгой, сагалдарга тогтсон эсэх",-2],
+["or","vr4","Бүрээслээд бүсэлнэ",["Туурга","Дээвэр","Гадар бүрээс"],"Бүрээсийг дараалан тавьж, хошлонгоор бүсэлж, өрхийг тавина.","Бүрээс бүр зөв дарааллаар орж, оосор бүр татагдсан эсэх",3]]
+.map(([c,im,h,t,d,s,r],i)=>`<article class="card" style="background:var(--${c});rotate:${r}deg${c=="bl"?";color:#fff":""}"><h3>${h}</h3><div class="chips"><span>VR ${i+1}</span>${t.map(x=>`<span>${x}</span>`).join("")}</div><img src="img/${im}.webp" alt="${h}, 3D загвар"><p>${d}</p><p>Шалгана: ${s}</p></article>`).join("");
+$("when").innerHTML=[["12.27","Quest 3 дээрх анхны хувилбар"],["01.31","Эд анги авах, тавих, тогтоох хэсэг"],["03.31","Туршилтад бэлэн хувилбар"],["04.12–23","Хэрэглэгчийн туршилт"],["05.16","Бүрэн дипломын бичвэр"],["06.02–09","Дипломын хамгаалалт"]].map(([d,t])=>`<div><span class="x">${d}</span><p>${t}</p></div>`).join("");
+const W1="Энэ дипломын ажлаар |frame монгол гэр угсрахыг заах |lookup VR сургалтын систем хөгжүүлж байна.";
+$("fill").innerHTML=`<span class="sr" style="position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden">${W1.replace(/\|\w+ /g,"")}</span><span aria-hidden="true">${W1.split(" ").map(w=>w[0]=="|"?`<span class="chip" style="background-image:url(${w=="|frame"?"f/040.webp":"img/lookup.webp"});background-position:${w=="|frame"?"68% 62%":"50%"};background-size:${w=="|frame"?"190%":"cover"}"></span>`:`<b>${[...w].map(c=>`<i>${c}</i>`).join("")}</b>`).join(" ")}</span>`;
+const L=[...$("fill").querySelectorAll("i")];
+const ST=[["VR 1","Хана",0],["VR 2","Багана",20],["VR 3","Унь",30],["VR 4","Бүрээс",50]];
+$("jump").innerHTML=ST.map(s=>`<button class="pill" data-f="${s[2]}">${s[1]}</button>`).join("");
+// зураг
+const cv=$("c"),x=cv.getContext("2d"),film=$("top"),pin=cv.parentElement,win=$("win"),cap=$("cap"),jump=$("jump"),foot=$("foot");
+const sk=Object.assign(document.createElement("canvas"),{width:4,height:1}).getContext("2d");
+const near=i=>{for(let d=0;d<N;d++){if(fr[i-d]?.ok)return fr[i-d];if(fr[i+d]?.ok)return fr[i+d]}};
+function pic(im,X,Y,w,h,a){const s=Math.max(w/IW,Math.min(w/(IW*.6),h/IH)),iw=IW*s,ih=IH*s,dx=cl(w*(w<h?.5:.6)-iw*.63,w-iw,0),dy=ih<h?h-ih:cl(h*.56-ih*.62,h-ih,0);x.globalAlpha=a;if(dy>0){sk.drawImage(im,0,0,IW,4,0,0,4,1);x.drawImage(sk.canvas,1,0,2,1,X-w,Y,w*3,dy+1)}x.drawImage(im,X+dx,Y+dy,iw,ih);x.globalAlpha=1}
+function draw(f,k){const W=pin.clientWidth,H=pin.clientHeight,d=Math.min(devicePixelRatio||1,2);if(cv.width!==Math.round(W*d)||cv.height!==Math.round(H*d)){cv.width=Math.round(W*d);cv.height=Math.round(H*d)}
+ x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,W,H);const p=pin.getBoundingClientRect(),r=win.getBoundingClientRect(),X=mix(r.left-p.left,0,k),Y=mix(r.top-p.top,0,k),w=mix(r.width,W,k),h=mix(r.height,H,k);
+ const a=Math.floor(f),A=near(a),B=f-a>.03&&near(Math.min(N-1,a+1));if(!A)return;x.save();x.beginPath();x.roundRect(X,Y,w,h,mix(r.height*.14,0,k));x.clip();pic(A,X,Y,w,h,1);if(B&&B!==A)pic(B,X,Y,w,h,f-a);x.restore()}
+const cnt=(n,f)=>{let c=0;for(let i=0;i<n;i++)if(f(i))c++;return c};
+function words(f){if(f<20){const k=cnt(5,i=>f>=1+i*2.7+3.5);return["VR 1",...(f<3?["1 тооно","Гэр барихад тооныг хамгийн түрүүнд голд нь тавина"]:f<15?[`${k} / 5 хана`,"Ханыг нар зөв тойруулан босгоно"]:f<17.5?["1 хаалга","Хаалга урагшаа харна"]:["Уяа","Дотуур бүслүүрээр ханыг чангална"])]}
+ if(f<30)return["VR 2","2 багана","Тоонод уясан баганыг эргүүлж босгоно"];
+ if(f<50)return["VR 3",`${cnt(81,i=>f>=30+i*17/81+2.2)} / 81 унь`,"Нэг үзүүр нь тоонын нүхэнд, нөгөө нь ханын толгойд"];
+ return["VR 4",...(f<54?["Туурга","Хаалганы хоёр талаас эсгийг дэлгэнэ"]:f<58?["Дээвэр","Урд, дараа нь хойд хагасыг дэлгэнэ"]:f<64?["Бүрээс","Цагаан гадар бүрээсийг урдаас ар тал руу татна"]:f<67?["Бүслүүр","Бүрээсийг гурван эгнээ татаж бэхэлнэ"]:f<70?["Өрх","Тоонын хойд хагасыг хучна"]:["Гэр бэлэн","81 унь, 5 хана, 2 багана, 1 тооно"])]}
+// гүйлгэлт: томрох 0–.15, угсрах .18–.94
+const IN=.15,A0=.18,A1=.94;let idle=71,tick=0,last="",t0=performance.now()-6000,cls="k";
+const secs=[...document.querySelectorAll("section")];
+function frame(now){tick=0;const vh=innerHeight,R=film.getBoundingClientRect(),p=cl(-R.top/(R.height-vh));
+ const mid=vh*.55,s=secs.find(e=>{const b=e.getBoundingClientRect();return b.top<=mid&&b.bottom>mid});if(s&&s.dataset.c!==cls){cls=s.dataset.c}
+ const sky=R.bottom>60&&-R.top/(R.height-vh)>IN-.01;const bc=cls+(sky?" sky":"");if(document.body.className!==bc)document.body.className=bc
+ $("wheel").setAttribute("transform",`rotate(${scrollY*.12} 24 24)`);
+ if(R.bottom>0){let f,k=cl(p/IN);const e=k*k*(3-2*k);
+  if(p<.004){if(!calm){const c=((now-t0)/1000)%9;idle=c<6.5?c/6.5*71:71}f=idle}else f=p<A0?mix(idle,0,cl(p/IN)):cl((p-A0)/(A1-A0))*71;
+  draw(f,e);const on=p>=A0-.015;cap.style.visibility=jump.style.visibility=on?"visible":"hidden";foot.style.opacity=1-cl(p*18);
+  if(on){const w=words(f),j=w.join("|");if(j!==last){last=j;cap.children[0].textContent=w[0];cap.children[1].textContent=w[1];cap.children[2].textContent=w[2];for(const b of jump.children)b.setAttribute("aria-current",ST[+w[0][3]-1][2]==b.dataset.f)}}
+  if(p<.004&&!calm)ask()}
+ const F=$("fill").getBoundingClientRect();if(F.top<vh&&F.bottom>0){const n=Math.round(cl((vh*.82-F.top)/(F.height+vh*.28))*L.length);L.forEach((e,i)=>e.classList.toggle("on",i<n))}}
+function ask(){tick||=requestAnimationFrame(frame)}
+addEventListener("scroll",ask,{passive:true});const ro=new ResizeObserver(ask);ro.observe(pin);
+jump.onclick=e=>{const b=e.target.closest("button");if(b){const f=(+b.dataset.f+5)/71;scrollTo({top:film.offsetTop+(film.offsetHeight-innerHeight)*mix(A0,A1,f),behavior:calm?"auto":"smooth"})}};
+// чирж үзэх анимэйшн
+const META={"s1":[[[[1.133,0.906]],0,[0.369,0.42]],[[[1.125,0.902]],0,[0.369,0.42]],[[[1.104,0.892]],0,[0.369,0.42]],[[[1.073,0.878]],0,[0.369,0.42]],[[[1.036,0.86]],0,[0.369,0.42]],[[[0.997,0.842]],0,[0.369,0.42]],[[[0.96,0.825]],0,[0.369,0.42]],[[[0.928,0.81]],0,[0.369,0.42]],[[[0.907,0.8]],0,[0.369,0.42]],[[[0.899,0.797]],0,[0.369,0.42]],[[[0.892,0.792]],2.4,[0.369,0.42]],[[[0.886,0.787]],4.8,[0.369,0.42]],[[[0.879,0.782]],7.4,[0.369,0.42]],[[[0.872,0.776]],10.1,[0.369,0.42]],[[[0.865,0.771]],12.9,[0.369,0.42]],[[[0.858,0.765]],15.7,[0.369,0.42]],[[[0.85,0.76]],18.6,[0.369,0.42]],[[[0.843,0.754]],21.5,[0.369,0.42]],[[[0.835,0.748]],24.4,[0.369,0.42]],[[[0.828,0.742]],27.3,[0.369,0.42]],[[[0.821,0.737]],30.1,[0.369,0.42]],[[[0.813,0.731]],32.9,[0.369,0.42]],[[[0.806,0.726]],35.6,[0.369,0.42]],[[[0.8,0.721]],38.2,[0.369,0.42]],[[[0.793,0.716]],40.6,[0.369,0.42]],[[[0.787,0.711]],43.0,[0.369,0.42]]],"s2":[[[[0.857,0.718]],95,[0.145,0.232]],[[[0.857,0.718]],95,[0.145,0.232]],[[[0.856,0.718]],93,[0.145,0.232]],[[[0.856,0.719]],91,[0.14,0.228]],[[[0.853,0.716]],88,[0.098,0.194]],[[[0.846,0.711]],84,[0.017,0.126]],[[[0.834,0.703]],80,[-0.1,0.02]],[[[0.815,0.693]],75,[-0.246,-0.133]],[[[0.788,0.679]],70,[-0.406,-0.337]],[[[0.75,0.658]],65,[-0.556,-0.594]],[[[0.706,0.628]],59,[-0.675,-0.892]],[[[0.657,0.585]],53,[-0.749,-1.21]],[[[0.609,0.53]],47,[-0.779,-1.519]],[[[0.567,0.469]],41,[-0.776,-1.792]],[[[0.532,0.412]],36,[-0.756,-2.009]],[[[0.508,0.37]],30,[-0.733,-2.156]],[[[0.496,0.355]],25,[-0.721,-2.223]],[[[0.493,0.364]],20,[-0.72,-2.226]],[[[0.49,0.374]],16,[-0.72,-2.226]],[[[0.487,0.382]],12,[-0.72,-2.226]],[[[0.486,0.389]],8,[-0.72,-2.226]],[[[0.484,0.394]],6,[-0.72,-2.226]],[[[0.483,0.398]],4,[-0.72,-2.226]],[[[0.482,0.401]],3,[-0.72,-2.226]],[[[0.481,0.404]],1,[-0.72,-2.226]],[[[0.481,0.406]],0,[-0.72,-2.226]]],"arc":[[[0.869,0.778],[0.872,0.771],[0.875,0.764],[0.877,0.758],[0.88,0.751],[0.883,0.744],[0.886,0.737]],[[0.869,0.778],[0.872,0.771],[0.875,0.764],[0.877,0.758],[0.88,0.751],[0.883,0.744],[0.886,0.737]],[[0.869,0.778],[0.872,0.771],[0.875,0.764],[0.877,0.758],[0.88,0.751],[0.883,0.744],[0.886,0.737]],[[0.869,0.778],[0.871,0.771],[0.874,0.764],[0.877,0.757],[0.88,0.751],[0.883,0.744],[0.885,0.737]],[[0.867,0.777],[0.87,0.77],[0.873,0.763],[0.876,0.756],[0.879,0.749],[0.882,0.742],[0.885,0.734]],[[0.862,0.777],[0.866,0.769],[0.869,0.761],[0.873,0.753],[0.876,0.746],[0.879,0.738],[0.883,0.729]],[[0.854,0.778],[0.858,0.769],[0.862,0.76],[0.866,0.751],[0.87,0.742],[0.874,0.732],[0.878,0.723]],[[0.84,0.779],[0.844,0.769],[0.849,0.758],[0.854,0.748],[0.859,0.737],[0.863,0.726],[0.868,0.716]],[[0.818,0.781],[0.823,0.769],[0.829,0.757],[0.835,0.744],[0.841,0.732],[0.846,0.719],[0.852,0.706]],[[0.788,0.781],[0.795,0.767],[0.802,0.752],[0.808,0.738],[0.815,0.723],[0.822,0.708],[0.829,0.693]],[[0.751,0.776],[0.759,0.759],[0.767,0.742],[0.776,0.725],[0.784,0.707],[0.792,0.689],[0.8,0.671]],[[0.712,0.761],[0.721,0.742],[0.73,0.722],[0.739,0.702],[0.748,0.681],[0.757,0.66],[0.767,0.639]],[[0.672,0.737],[0.682,0.715],[0.693,0.692],[0.703,0.668],[0.713,0.644],[0.723,0.619],[0.733,0.594]],[[0.638,0.706],[0.648,0.68],[0.659,0.653],[0.67,0.626],[0.681,0.598],[0.692,0.57],[0.703,0.54]],[[0.61,0.672],[0.621,0.643],[0.632,0.614],[0.644,0.583],[0.655,0.551],[0.667,0.519],[0.679,0.485]],[[0.592,0.644],[0.603,0.613],[0.614,0.581],[0.626,0.547],[0.638,0.513],[0.65,0.477],[0.662,0.441]],[[0.583,0.63],[0.595,0.598],[0.606,0.564],[0.618,0.529],[0.63,0.493],[0.642,0.456],[0.654,0.418]],[[0.583,0.63],[0.594,0.597],[0.606,0.563],[0.618,0.528],[0.629,0.492],[0.642,0.455],[0.654,0.416]],[[0.583,0.63],[0.594,0.597],[0.606,0.563],[0.618,0.528],[0.629,0.492],[0.642,0.455],[0.654,0.416]],[[0.583,0.63],[0.594,0.597],[0.606,0.563],[0.618,0.528],[0.629,0.492],[0.642,0.455],[0.654,0.416]],[[0.583,0.63],[0.594,0.597],[0.606,0.563],[0.618,0.528],[0.629,0.492],[0.642,0.455],[0.654,0.416]],[[0.583,0.63],[0.594,0.597],[0.606,0.563],[0.618,0.528],[0.629,0.492],[0.642,0.455],[0.654,0.416]],[[0.583,0.63],[0.594,0.597],[0.606,0.563],[0.618,0.528],[0.629,0.492],[0.642,0.455],[0.654,0.416]],[[0.583,0.63],[0.594,0.597],[0.606,0.563],[0.618,0.528],[0.629,0.492],[0.642,0.455],[0.654,0.416]],[[0.583,0.63],[0.594,0.597],[0.606,0.563],[0.618,0.528],[0.629,0.492],[0.642,0.455],[0.654,0.416]],[[0.583,0.63],[0.594,0.597],[0.606,0.563],[0.618,0.528],[0.629,0.492],[0.642,0.455],[0.654,0.416]]],"s3":[[[[0.431,0.598]],100,[0.37,0.436]],[[[0.42,0.605]],94,[0.37,0.436]],[[[0.402,0.593]],89,[0.37,0.436]],[[[0.382,0.574]],88,[0.37,0.436]],[[[0.361,0.553]],90,[0.37,0.436]],[[[0.345,0.532]],92,[0.37,0.436]],[[[0.333,0.524]],92,[0.37,0.436]],[[[0.32,0.509]],92,[0.37,0.436]],[[[0.307,0.493]],94,[0.37,0.436]],[[[0.296,0.484]],101,[0.37,0.436]],[[[0.293,0.483]],106,[0.37,0.436]],[[[0.294,0.487]],112,[0.37,0.436]],[[[0.299,0.493]],113,[0.37,0.436]],[[[0.303,0.497]],112,[0.37,0.436]],[[[0.311,0.505]],112,[0.37,0.436]],[[[0.315,0.508]],111,[0.37,0.436]],[[[0.32,0.511]],111,[0.37,0.436]],[[[0.326,0.516]],113,[0.37,0.436]],[[[0.332,0.521]],113,[0.37,0.436]],[[[0.342,0.531]],114,[0.37,0.436]],[[[0.347,0.534]],112,[0.37,0.436]],[[[0.349,0.534]],111,[0.37,0.436]],[[[0.349,0.528]],109,[0.37,0.436]],[[[0.346,0.517]],105,[0.37,0.436]],[[[0.34,0.498]],102,[0.37,0.436]],[[[0.333,0.479]],100,[0.37,0.436]]],"a1":[[[[0.566,0.455],[0.426,0.448]],179],[[[0.576,0.455],[0.417,0.447]],178],[[[0.588,0.456],[0.405,0.447]],176],[[[0.602,0.457],[0.392,0.446]],175],[[[0.618,0.457],[0.378,0.445]],173],[[[0.635,0.458],[0.362,0.444]],171],[[[0.654,0.459],[0.346,0.443]],168],[[[0.674,0.459],[0.329,0.442]],166],[[[0.694,0.46],[0.311,0.44]],163],[[[0.716,0.46],[0.295,0.438]],161],[[[0.737,0.459],[0.279,0.436]],158],[[[0.759,0.459],[0.263,0.434]],155],[[[0.78,0.458],[0.249,0.432]],153],[[[0.8,0.457],[0.237,0.429]],150],[[[0.819,0.455],[0.225,0.426]],148],[[[0.837,0.454],[0.215,0.424]],145],[[[0.854,0.453],[0.206,0.421]],143],[[[0.869,0.451],[0.197,0.419]],141],[[[0.883,0.45],[0.189,0.417]],139],[[[0.895,0.449],[0.183,0.416]],138],[[[0.904,0.449],[0.177,0.414]],136],[[[0.911,0.448],[0.173,0.413]],135],[[[0.916,0.448],[0.17,0.413]],135],[[[0.92,0.448],[0.168,0.412]],134]],"a2":[[[[0.054,0.415]],0],[[[0.058,0.415]],0],[[[0.069,0.416]],0],[[[0.086,0.418]],0],[[[0.108,0.42]],0],[[[0.134,0.422]],0],[[[0.163,0.424]],0],[[[0.193,0.427]],0],[[[0.224,0.429]],0],[[[0.252,0.431]],0],[[[0.277,0.432]],0],[[[0.296,0.433]],0],[[[0.307,0.434]],0],[[[0.311,0.434]],0],[[[0.318,0.435]],0],[[[0.536,0.186]],2],[[[0.49,0.242]],11],[[[0.507,0.374]],26],[[[0.464,0.49]],43],[[[0.501,0.607]],61],[[[0.507,0.772]],78],[[[0.483,0.867]],91],[[[0.496,0.888]],99],[[[0.49,0.897]],100]],"a3":[[[[0.224,0.732],[0.079,0.686]],0],[[[0.228,0.725],[0.084,0.679]],0],[[[0.24,0.706],[0.096,0.662]],0],[[[0.256,0.68],[0.114,0.638]],0],[[[0.276,0.654],[0.135,0.614]],0],[[[0.297,0.635],[0.157,0.596]],0],[[[0.317,0.625],[0.178,0.587]],0],[[[0.334,0.621],[0.197,0.584]],0],[[[0.348,0.622],[0.212,0.585]],0],[[[0.356,0.622],[0.221,0.586]],0],[[[0.358,0.623],[0.223,0.587]],0],[[[0.361,0.623],[0.227,0.587]],0],[[[0.395,0.545]],1],[[[0.543,0.552]],5],[[[0.789,0.521]],14],[[[0.941,0.425]],26],[[[0.851,0.322]],39],[[[0.623,0.264]],53],[[[0.356,0.271]],67],[[[0.172,0.333]],80],[[[0.106,0.415]],90],[[[0.164,0.479]],97],[[[0.213,0.503]],100],[[[0.214,0.503]],100]],"a4":[[[[0.569,0.657],[0.42,0.607]],32],[[[0.569,0.657],[0.42,0.607]],32],[[[0.569,0.657],[0.42,0.607]],32],[[[0.569,0.657],[0.42,0.607]],32],[[[0.569,0.657],[0.42,0.607]],32],[[[0.569,0.656],[0.42,0.607]],32],[[[0.569,0.654],[0.42,0.604]],34],[[[0.57,0.646],[0.421,0.597]],37],[[[0.574,0.63],[0.426,0.582]],44],[[[0.585,0.605],[0.437,0.559]],53],[[[0.605,0.57],[0.458,0.527]],62],[[[0.632,0.534],[0.487,0.493]],69],[[[0.657,0.507],[0.515,0.468]],71],[[[0.67,0.503],[0.529,0.465]],66],[[[0.654,0.489],[0.511,0.451]],81],[[[0.614,0.394],[0.464,0.359]],153],[[[0.572,0.324],[0.416,0.29]],205],[[[0.548,0.277],[0.388,0.245]],236],[[[0.546,0.248],[0.385,0.217]],250],[[[0.556,0.233],[0.395,0.203]],255],[[[0.567,0.225],[0.407,0.196]],256],[[[0.573,0.222],[0.414,0.193]],256],[[[0.574,0.222],[0.415,0.193]],256],[[[0.574,0.222],[0.415,0.193]],256]],"a5":[[[[0.339,0.672]],0],[[[0.302,0.668]],0],[[[0.024,0.686]],0],[[[0.116,0.562]],1],[[[1.046,0.548]],1],[[[0.95,0.473]],2],[[[0.702,0.249]],2],[[[0.079,0.335]],3],[[[0.132,0.296]],4],[[[0.162,0.32]],4],[[],5],[[],5],[[],6],[[],13],[[],20],[[],27],[[],35],[[],42],[[],49],[[],56],[[],63],[[],70],[[],78],[[],81]],"a6":[[[[0.413,0.764],[0.208,0.718]],0],[[[0.464,0.767],[0.164,0.698]],4],[[[0.509,0.768],[0.119,0.671]],9],[[[0.549,0.767],[0.079,0.635]],13],[[[0.584,0.764],[0.052,0.593]],18],[[[0.615,0.761],[0.045,0.546]],22],[[[0.641,0.757],[0.06,0.498]],27],[[[0.664,0.753],[0.097,0.453]],31],[[[0.684,0.75],[0.155,0.413]],36],[[[0.701,0.746],[0.229,0.381]],40],[[[0.717,0.742],[0.314,0.358]],45],[[[0.732,0.738],[0.408,0.343]],49],[[[0.746,0.734],[0.504,0.339]],54],[[[0.76,0.73],[0.6,0.344]],58],[[[0.774,0.725],[0.691,0.359]],63],[[[0.788,0.72],[0.774,0.382]],67],[[[0.802,0.714],[0.844,0.413]],72],[[[0.818,0.707],[0.899,0.45]],76],[[[0.835,0.699],[0.936,0.491]],81],[[[0.852,0.689],[0.953,0.533]],85],[[[0.87,0.678],[0.954,0.573]],90],[[[0.889,0.665],[0.94,0.608]],94],[[[0.901,0.655],[0.923,0.632]],98],[[[0.911,0.646],[0.911,0.646]],100]],"a7":[[[],0],[[],4],[[],9],[[],13],[[],17],[[],22],[[],26],[[],30],[[],35],[[],39],[[],43],[[],48],[[],52],[[],57],[[],61],[[],65],[[],70],[[],74],[[],78],[[],83],[[],87],[[],91],[[],96],[[],100]],"a8":[[[[0.613,0.705],[0.077,0.572]],0],[[[0.657,0.699],[0.064,0.55]],4],[[[0.691,0.692],[0.057,0.523]],9],[[[0.718,0.686],[0.059,0.491]],13],[[[0.737,0.681],[0.073,0.457]],18],[[[0.75,0.677],[0.103,0.423]],22],[[[0.759,0.674],[0.147,0.391]],27],[[[0.764,0.672],[0.206,0.363]],31],[[[0.766,0.672],[0.277,0.34]],36],[[[0.766,0.672],[0.356,0.324]],40],[[[0.764,0.672],[0.442,0.315]],45],[[[0.761,0.673],[0.53,0.313]],49],[[[0.758,0.674],[0.618,0.32]],54],[[[0.755,0.675],[0.702,0.335]],58],[[[0.753,0.676],[0.778,0.357]],63],[[[0.752,0.676],[0.844,0.386]],67],[[[0.753,0.676],[0.895,0.421]],72],[[[0.758,0.675],[0.929,0.46]],76],[[[0.765,0.672],[0.943,0.501]],81],[[[0.777,0.668],[0.939,0.541]],85],[[[0.792,0.662],[0.92,0.577]],90],[[[0.812,0.654],[0.889,0.609]],94],[[[0.826,0.647],[0.86,0.629]],98],[[[0.84,0.64],[0.84,0.64]],100]],"a9":[[[],0],[[[0.778,0.659]],0],[[[0.946,0.52]],0],[[[0.821,0.402]],0],[[[0.568,0.35]],0],[[[0.294,0.368]],0],[[[0.089,0.455]],0],[[[0.095,0.596]],0],[[[0.633,0.788]],1],[[[0.922,0.661]],1],[[[0.885,0.511]],1],[[[0.664,0.426]],1],[[[0.391,0.418]],1],[[[0.151,0.487]],1],[[[0.062,0.627]],1],[[[0.472,0.892]],2],[[[0.853,0.806]],2],[[[0.925,0.634]],2],[[[0.753,0.512]],2],[[[0.49,0.473]],2],[[[0.23,0.518]],2],[[[0.07,0.646]],2],[[[0.166,0.818]],2],[[],3]],"a10":[[[],0],[[],0],[[],0],[[],0],[[],0],[[],0],[[],0],[[],0],[[],0],[[],0],[[],0],[[],0],[[],0],[[],0],[[],0],[[],0],[[],1],[[],11],[[],29],[[],51],[[],72],[[],90],[[],99],[[],100]]},H=.92;
+function player(el,label){
+ el.style.setProperty("--h",H*100+"%");
+ el.innerHTML=`<div class="view"><canvas role="img" aria-label="${label}"></canvas><div class="ring"></div><div class="ring"></div></div><div class="read"><p class="out x"></p><span class="ok" role="status"></span></div><div class="bar"><input type="range" min="0" max="1000" value="0" aria-label="${label}: гараар хөдөлгөх"><span>Таны гар</span><span>Анимэйшн</span></div>`;
+ const c=el.querySelector("canvas"),g=c.getContext("2d"),inp=el.querySelector("input"),out=el.querySelector(".out"),ok=el.querySelector(".ok"),rg=[...el.querySelectorAll(".ring")];let S,p=0,raf=0,n=0,seen=false,shown=false;const bank={};
+ const at=q=>{const u=q*(n-1),i=Math.floor(u),t=u-i,a=S.m[i],b=S.m[Math.min(n-1,i+1)];return{i,t,v:mix(a[1],b[1],t),h:a[0].map((h,k)=>b[0][k]?[mix(h[0],b[0][k][0],t),mix(h[1],b[0][k][1],t)]:h),x:a[2]}};
+ const cols=()=>S.dir=='s'?2:3,per=()=>cols()*2,pt=(G,a,W,Hh)=>{const c=cols(),k=G.i%per(),w=G.g.width/c,h=G.g.height/2;g.globalAlpha=a;g.drawImage(G.g,(k%c)*w,Math.floor(k/c)*h,w,h,0,0,W,Hh)},im=i=>{const b=bank[S.id]?.[Math.floor(i/per())];return b?.ok?{ok:1,g:b,i}:null},nr=i=>{for(let d=0;d<n;d++){if(im(i-d)?.ok)return im(i-d);if(im(i+d)?.ok)return im(i+d)}};
+ function draw(){if(!S)return;const w=c.clientWidth,d=Math.min(devicePixelRatio||1,2),W=Math.round(w*d),Hh=Math.round(W*.75);if(c.width!==W||c.height!==Hh){c.width=W;c.height=Hh}
+  const o=at(p),A=nr(o.i),B=o.t>.02&&nr(Math.min(n-1,o.i+1));g.globalAlpha=1;g.globalCompositeOperation="source-over";g.clearRect(0,0,W,Hh);if(A){g.globalCompositeOperation="lighter";const k=B&&B.i!==A.i?(raf?cl((o.t-.3)/.4):Math.round(o.t)):0;pt(A,1-k,W,Hh);if(k)pt(B,k,W,Hh)}
+  g.globalAlpha=1;g.globalCompositeOperation="source-over";if(S.arc){const a=S.arc[o.i],P=o.x;g.lineWidth=3*d;g.strokeStyle="#fff";g.setLineDash([8*d,8*d]);g.beginPath();a.forEach((q,k)=>g[k?"lineTo":"moveTo"](q[0]*W,q[1]*Hh));g.stroke();g.setLineDash([]);if(P&&P[0]>0){g.beginPath();g.arc(P[0]*W,P[1]*Hh,7*d,0,7);g.fillStyle="#fff";g.fill();g.font=`600 ${16*d}px Onest`;g.fillText("эргэх цэг",P[0]*W+14*d,P[1]*Hh-12*d)}}
+  rg.forEach((r,k)=>{const h=o.h[k],on=h&&p<.999&&h[0]>.02&&h[0]<.98&&h[1]>.02&&h[1]<.98;r.style.visibility=on?"visible":"hidden";r.classList.toggle("still",!S.drag);if(on){r.style.left=h[0]*100+"%";r.style.top=h[1]*100+"%"}});
+  const f=S.say(o.v,p);out.innerHTML=`${f[0]}<small>${f[1]}</small>`;inp.value=Math.round(p*1000);const dn=p>=.999;if(el.classList.contains("done")!==dn){el.classList.toggle("done",dn);ok.textContent=dn?S.ok:""}}
+ const stop=()=>{cancelAnimationFrame(raf);raf=0};
+ const run=(to,ms,then)=>{stop();const a=p,t0=performance.now();const f=t=>{const k=cl((t-t0)/ms);p=a+(to-a)*k;draw();k<1?raf=requestAnimationFrame(f):(raf=0,then&&then())};raf=requestAnimationFrame(f)};
+ const play=()=>{p=0;run(H,S.ms||3000,()=>{raf=setTimeout(()=>run(1,380),220)})};
+ const hand=q=>{stop();clearTimeout(raf);p=cl(q);if(p>=H)run(1,calm?1:380);else draw()};
+ inp.oninput=()=>hand(inp.value/1000);
+ rg.forEach((r,k)=>{r.onpointerdown=e=>{e.preventDefault();r.setPointerCapture(e.pointerId);clearTimeout(raf);stop();let live=true;const b=c.getBoundingClientRect();r.onpointermove=m=>{if(!live)return;const x=(m.clientX-b.left)/b.width,y=(m.clientY-b.top)/b.height;let best=p,bd=9;for(let j=-40;j<=40;j++){const q=cl(p+j/160),h=at(q).h[k];if(!h)continue;const z=Math.hypot(h[0]-x,(h[1]-y)*.75)+Math.abs(j)*1e-5;if(z<bd){bd=z;best=q}}if(best>=H)live=false;hand(best)};r.onpointerup=r.onpointercancel=()=>{live=false;r.onpointermove=null}}});
+ function load(){if(!S||bank[S.id])return;const B=bank[S.id]=[],id=S.id,q=[...Array(Math.ceil(n/per())).keys()];const one=async()=>{while(q.length){const i=q.shift();await new Promise(r=>{const g=new Image;g.onload=()=>{g.ok=1;if(S.id===id&&!raf)draw();r()};g.onerror=r;g.src=`m/${id}_${i}.webp`;B[i]=g})}};return Promise.all([one(),one(),one(),one()])}
+ const go=async()=>{const id=S.id;await load();if(S.id===id&&shown&&!seen){seen=true;calm?draw():play()}};
+ new IntersectionObserver(e=>{if(e[0].isIntersecting)load()},{rootMargin:"900px"}).observe(el);
+ new IntersectionObserver(e=>{shown=e[0].isIntersecting;if(shown&&S&&!seen)go()},{threshold:.45}).observe(c);new ResizeObserver(()=>draw()).observe(c);
+ return{set(x){stop();clearTimeout(raf);S=x;n=S.m.length;p=calm?.5:0;seen=false;draw();if(shown)go()}}}
+player($("s1"),"Унийг тоонын нүхэнд шургуулах").set({id:"s1",dir:"s",m:META.s1,drag:1,ok:"Шургаж тогтлоо",say:v=>[`${Math.round(v)} / 43 мм`,"нүхэнд орсон гүн"]});
+player($("s2"),"Униний бүдүүн үзүүрийг ханын толгойд суулгах").set({id:"s2n",dir:"s",m:META.s2,arc:META.arc,drag:1,ms:3600,ok:"Толгойд суулаа",say:v=>[`${Math.round(v)} мм`,"ханын толгой хүртэл"]});
+player($("s3"),"Сагалдаргыг ханын толгойд өлгөх").set({id:"s3n",dir:"s",m:META.s3,drag:1,ms:3600,ok:"Унь бэхлэгдлээ",say:(v,p)=>[p<.1?"Барина":p<.42?"Тэлнэ":p<.57?"Давуулна":p<H?"Суулгана":"Чангарна","сагалдарганы хөдөлгөөн"]});
+const WALK=[["a1","Хана дэлгэх","Эвхмэл ханыг босгож, хоёр талаас нь татаж дэлгэнэ. Дэлгэрэх тусам намсана.","Хоёр захын модыг барьж хоёр тийш татна","Өндөр нь хаалгатай тэнцсэн эсэх","Хана дэлгэгдлээ",v=>[`${Math.round(v)} см`,"ханын өндөр"],1],
+["a2","Хана холбох","Хоёр ханын захыг сүлжин зөрүүлж, уяаг дээрээс доош зигзаг ороож, доор нь зангидна.","Ханыг нийлүүлээд, уяаны үзүүрийг ороож буулгана","Хоёр хана нэг түвшинд байгаа эсэх","Хана холбогдлоо",v=>v<1?["Нийлүүлнэ","хоёр ханын зах"]:[`${Math.round(v)}%`,"уясан хэсэг"],1],
+["a3","Хаалга ба дотуур бүслүүр","Хаалгыг ханын завсарт тавина. Бүслүүрийг хаалганы нэг талаас ханыг тойруулж нөгөө талд нь чангална.","Хаалгаа өргөж тавиад, олсоо барьж гэрээ тойрно","Хаалга урагш харсан, олс хоёр талдаа уягдсан эсэх","Хана тогтлоо",v=>v<1?["Хаалга","ханын завсарт"]:[`${Math.round(v)}%`,"олсны тойрсон зам"],1],
+["a4","Тооно, багана босгох","Тооныг урвуу тавьж баганыг нь уяна. Дараа нь эргүүлж, баганаар нь босгоно.","Тоонын хоёр захаас барьж эргүүлэн өргөнө","Багана хаалгатай зэрэгцээ, босоо эсэх","Тооно өргөгдлөө",v=>[`${Math.max(0,v/100).toFixed(2)} м`,"тоонын өндөр"],1],
+["a5","Унь өлгөх","Эхлээд хаалганы хоёр талд, дараа нь гурван зүгт нэг нэгийг өлгөж тооныг тогтооно. Тэгээд завсрыг нь дүүргэнэ.","Унь бүр гурван хөдөлгөөнтэй: шургуулна, суулгана, өлгөнө","Тооно голдоо, унь бүр бэхлэгдсэн эсэх","81 унь өлгөгдлөө",v=>[`${Math.round(v)} / 81`,"өлгөсөн унь"],0],
+["a6","Туурга","Ороомог эсгийг хаалганы хоёр талаас эхэлж, ханыг дагуулан ар тал руу дэлгэнэ.","Ороомгоо босоо барьж, хана дагуулж өнхрүүлнэ","Хаалганы хажуу, ар талын зах хучигдсан эсэх","Туурга тогтлоо",v=>[`${Math.round(v)}%`,"дэлгэсэн эсгий"],1],
+["a7","Дээвэр","Хагас дугуй хоёр эсгийг эвхээд дээр нь тавина. Урд хагасыг түрүүлж, хойд хагасыг дараа нь дэлгэнэ.","Эвхээсийг доош, дараа нь хоёр тийш нь дэлгэнэ","Эсгий тооныг тойрон шахсан, хойд хагас нь урдхаа дарсан эсэх","Дээвэр тогтлоо",v=>[v<50?"Урд хагас":"Хойд хагас","дэлгэж байгаа эсгий"],0],
+["a8","Гадар бүрээс","Нэг бүтэн цагаан бүрээсийг хаалган дээгүүр тавьж, хоёр үзүүрээс нь ар тал руу татна.","Хоёр захаас нь барьж гэрээ тойрон татна","Бүрээс тоонын доор тулж, үрчлээгүй суусан эсэх","Бүрээс тогтлоо",v=>[`${Math.round(v)}%`,"татсан бүрээс"],1],
+["a9","Гурван бүслүүр","Хаалганы нэг талаас эхэлж гэрийг тойруулаад, нөгөө талд нь чангалж уяна. Гурван эгнээ.","Олсны үзүүрийг барьж гэрээ тойрно","Дээд бүслүүр хамгийн чанга эсэх","Бүслүүр татагдлаа",v=>[`${Math.floor(v)} / 3`,"татсан бүслүүр"],0],
+["a10","Өрх","Дөрвөлжин өрхийг гурвалжлан эвхэж тоонын хойд хагаст тавина. Гурван оосрыг уяж, урд оосроор нь татаж хаана.","Өрхөө дээш түлхэж, оосруудыг уяна","Гурван оосор уягдсан, урд нь чөлөөтэй эсэх","Гэр бэлэн",v=>v<1?["Нээлттэй","хойд хагасыг хучсан"]:v<99?["Татна","урд оосроор"]:["Хаалттай","тооно бүрэн хучигдсан"],0]];
+const wp=player($("wk"),"Гэр угсрах алхам"),wt=$("wt"),tb=$("tabs");tb.innerHTML=WALK.map((w,i)=>`<button data-i="${i}">${i+1}. ${w[1]}</button>`).join("");
+function step(i,mv){const w=WALK[i];[...tb.children].forEach((b,k)=>b.setAttribute("aria-pressed",k===i));if(mv)tb.scrollTo({left:tb.children[i].offsetLeft-tb.offsetLeft-20,behavior:"smooth"});
+ wt.innerHTML=`<h3>${w[1]}</h3><p>${w[2]}</p><dl><div><dt>Таны гар</dt><dd>${w[3]}</dd></div><div><dt>Шалгана</dt><dd>${w[4]}</dd></div></dl><button class="pill">${i<9?`Дараагийнх: ${WALK[i+1][1]} →`:"Эхнээс нь ↺"}</button>`;wt.querySelector("button").onclick=()=>step((i+1)%10,1);
+ wp.set({id:w[0],dir:"a",m:META[w[0]],ok:w[5],say:w[6],drag:w[7],ms:i==4||i==6||i==8||i==9?5200:3600})}
+tb.onclick=e=>{const b=e.target.closest("button");if(b)step(+b.dataset.i)};step(0);
+// цэс
+const m=$("menu");$("open").onclick=()=>m.showModal();$("shut").onclick=()=>m.close();m.querySelector("nav").onclick=e=>{const a=e.target.closest("a");if(a){e.preventDefault();m.close();document.querySelector(a.getAttribute("href")).scrollIntoView()}};
+$("again").onclick=e=>{e.preventDefault();scrollTo({top:0})};
+$("row").onkeydown=e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d){e.preventDefault();$("row").scrollBy({left:d*330,behavior:"smooth"})}};
+// ачаалах: эхлээд бүдүүн алхмаар, дараа нь завсрын кадрууд
+const load=i=>new Promise(r=>{const g=new Image;g.onload=()=>{g.ok=1;ask();r()};g.onerror=r;g.src=`f/${String(i).padStart(3,0)}.webp`;fr[i]=g});
+const q=[71];for(const st of[8,4,2,1])for(let i=0;i<N;i+=st)q.includes(i)||q.push(i);
+const run=async()=>{while(q.length)await load(q.shift())};
+load(q.shift()).then(()=>{ask();Promise.all(Array.from({length:8},run));setTimeout(()=>{$("load").className="go";t0=performance.now()-6000},1100)});
+document.fonts?.ready.then(ask);ask();
+}</script>
+</body></html>
